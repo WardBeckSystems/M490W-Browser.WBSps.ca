@@ -20,26 +20,26 @@ impl Plugin for BrowserPlugin {
     }
     /// Gives one device for each ingest and one for the headphone monitor.
     ///
-    /// Why: the devices list (Discovery, NMOS, the signal path) shows what the plugin writes and reads.
+    /// Why: the devices list (Discovery, NMOS (Networked Media Open Specifications), the signal path) shows what the plugin writes and reads.
     fn devices(&self) -> Vec<wbs_plugin::Device> {
-        let mut d: Vec<wbs_plugin::Device> = ingest::INGESTS
+        let mut devices: Vec<wbs_plugin::Device> = ingest::INGESTS
             .iter()
-            .map(|s| {
-                let st = ingest::status(s.name).unwrap_or_default();
+            .map(|ingest_specification| {
+                let ingest_status = ingest::status(ingest_specification.name).unwrap_or_default();
                 wbs_plugin::Device {
-                    id: s.name.to_string(),
-                    label: s.label.to_string(),
+                    id: ingest_specification.name.to_string(),
+                    label: ingest_specification.label.to_string(),
                     kind: "browser-ingest".into(),
-                    on: st["receiving"].as_bool().unwrap_or(false),
-                    writes: vec![s.flow.to_string()],
+                    on: ingest_status["receiving"].as_bool().unwrap_or(false),
+                    writes: vec![ingest_specification.flow.to_string()],
                     reads: Vec::new(),
-                    endpoints: vec![format!("/api/ingest/{}", s.name)],
-                    extra: serde_json::json!({"channels": s.channels, "what": s.what}),
+                    endpoints: vec![format!("/api/ingest/{}", ingest_specification.name)],
+                    extra: serde_json::json!({"channels": ingest_specification.channels, "what": ingest_specification.what}),
                 }
             })
             .collect();
         let listening = egress::flows();
-        d.push(wbs_plugin::Device {
+        devices.push(wbs_plugin::Device {
             id: "headphone-monitor".into(),
             label: "BROWSER HEADPHONE MONITOR".into(),
             kind: "browser-egress".into(),
@@ -47,9 +47,9 @@ impl Plugin for BrowserPlugin {
             writes: Vec::new(),
             reads: listening,
             endpoints: vec!["/api/egress".into()],
-            extra: serde_json::json!({"chunk_ms": egress::CHUNK_MS}),
+            extra: serde_json::json!({"chunk_ms": egress::CHUNK_MILLISECONDS}),
         });
-        d
+        devices
     }
 
     /// Answers GET /api/ingest, /api/ingest/<name>, /api/egress and /api/egress/<flow>.
@@ -64,7 +64,7 @@ impl Plugin for BrowserPlugin {
             return Some(Ok(json_reply(&egress::all())));
         }
         if let Some(name) = path.strip_prefix("/api/ingest/") {
-            return ingest::status(name).map(|v| Ok(json_reply(&v)));
+            return ingest::status(name).map(|status| Ok(json_reply(&status)));
         }
         let flow = path.strip_prefix("/api/egress/")?;
         Some(if egress::valid_flow(flow) { Ok(json_reply(&egress::status(flow))) } else { Ok(Reply::Empty(400)) })
@@ -75,7 +75,7 @@ impl Plugin for BrowserPlugin {
     /// Why: a page without a WebSocket sends its audio with POSTs.
     fn post_bytes(&self, path: &str, body: &[u8]) -> Option<RouteResult> {
         let name = path.strip_prefix("/api/ingest/")?;
-        ingest::spec(name)?;
+        ingest::specification(name)?;
         Some(ingest::post(name, body).map(|_| Reply::Empty(204)))
     }
 
@@ -88,9 +88,9 @@ impl Plugin for BrowserPlugin {
     }
 }
 
-/// The application, as it declares itself (wbs_plugin::shape): its name, model, domain and the MXL flows it makes.
+/// The application, as it declares itself (wbs_plugin::shape): its name, model, domain and the MXL (Media eXchange Layer) flows it makes.
 ///
-/// Why: the SDP and the NMOS senders tag each flow with its app, its domain and the domain's shape.
+/// Why: the SDP (Session Description Protocol) and the NMOS senders tag each flow with its app, its domain and the domain's shape.
 pub static APP: wbs_plugin::shape::App = wbs_plugin::shape::App { name: "BROWSER", model: "M490W", domain: wbs_plugin::shape::Domain::Inputs, flows: &["wbs-flow-browser-"] };
 
 /// Connects BROWSER to the host: it registers the plugin and the signal path of its flows.
@@ -106,8 +106,8 @@ pub fn plug() {
 ///
 /// Why: the signal path view shows where a browser flow comes from.
 fn hop(flow: &str) -> Option<wbs_plugin::path::Hop> {
-    let s = ingest::spec_of_flow(flow)?;
-    Some(wbs_plugin::path::Hop::new().step(format!("{}: {} (/api/ingest/{})", s.label, s.what, s.name)))
+    let ingest_specification = ingest::specification_of_flow(flow)?;
+    Some(wbs_plugin::path::Hop::new().step(format!("{}: {} (/api/ingest/{})", ingest_specification.label, ingest_specification.what, ingest_specification.name)))
 }
 
 /// Tests of the plugin contract.
@@ -118,25 +118,25 @@ mod tests {
     /// Checks the order of the devices and the flow of the microphone.
     #[test]
     fn devices_are_the_ingests_and_the_monitor() {
-        let d = super::BrowserPlugin.devices();
-        let ids: Vec<&str> = d.iter().map(|d| d.id.as_str()).collect();
+        let devices = super::BrowserPlugin.devices();
+        let ids: Vec<&str> = devices.iter().map(|device| device.id.as_str()).collect();
         assert_eq!(ids, ["browser-tab", "browser-mic", "headphone-monitor"]);
-        assert_eq!(d[1].writes, ["wbs-flow-browser-mic"]);
+        assert_eq!(devices[1].writes, ["wbs-flow-browser-mic"]);
     }
 
     /// Checks each route, the refusals and the signal path.
     #[test]
     fn routes() {
-        let p = super::BrowserPlugin;
-        assert!(p.get("/api/ingest/browser-mic", "").is_some());
-        assert!(p.get("/api/ingest/nothing", "").is_none(), "another plugin's ingest, if any");
-        assert!(p.get("/api/ingest", "").is_some());
-        assert!(p.get("/api/egress", "").is_some());
-        assert!(matches!(p.get("/api/egress/../x", ""), Some(Ok(wbs_plugin::Reply::Empty(400)))));
-        assert!(p.post_bytes("/api/ingest/nothing", &[0; 8]).is_none());
-        assert!(matches!(p.post_bytes("/api/ingest/browser-mic", &[0; 3]), Some(Err(_))), "not whole frames");
-        assert!(p.egress("/api/router", "").is_none());
-        assert!(matches!(p.egress("/api/egress/a b", ""), Some(Err(_))));
+        let plugin = super::BrowserPlugin;
+        assert!(plugin.get("/api/ingest/browser-mic", "").is_some());
+        assert!(plugin.get("/api/ingest/nothing", "").is_none(), "another plugin's ingest, if any");
+        assert!(plugin.get("/api/ingest", "").is_some());
+        assert!(plugin.get("/api/egress", "").is_some());
+        assert!(matches!(plugin.get("/api/egress/../x", ""), Some(Ok(wbs_plugin::Reply::Empty(400)))));
+        assert!(plugin.post_bytes("/api/ingest/nothing", &[0; 8]).is_none());
+        assert!(matches!(plugin.post_bytes("/api/ingest/browser-mic", &[0; 3]), Some(Err(_))), "not whole frames");
+        assert!(plugin.egress("/api/router", "").is_none());
+        assert!(matches!(plugin.egress("/api/egress/a b", ""), Some(Err(_))));
         assert!(super::hop("wbs-flow-browser-tab").is_some());
         assert!(super::hop("wbs-router-out-1").is_none());
     }
@@ -144,7 +144,7 @@ mod tests {
     #[test]
     fn declares_itself() {
         wbs_plugin::shape::declare(&super::APP);
-        let a = wbs_plugin::shape::app_of("wbs-flow-browser-mic").expect("wbs-flow-browser-mic has its app");
-        assert_eq!((a.name, a.domain), ("BROWSER", wbs_plugin::shape::Domain::Inputs));
+        let app = wbs_plugin::shape::app_of("wbs-flow-browser-mic").expect("wbs-flow-browser-mic has its app");
+        assert_eq!((app.name, app.domain), ("BROWSER", wbs_plugin::shape::Domain::Inputs));
     }
 }

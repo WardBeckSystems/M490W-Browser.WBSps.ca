@@ -1,5 +1,5 @@
 // Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca).
-//! BROWSER: the page's own audio in and out of the Tap. The XTM shows it as the INPUTS ▸ BROWSER rack (this
+//! BROWSER: the page's own audio in and out of the Tap. The XTM (Ward-Beck XTM console) shows it as the INPUTS ▸ BROWSER rack (this
 //! repository's web/).
 //!
 //! Why: the user asked for it (XTM #83; user, 2026-12-12: "the very first module on the inputs should be a web
@@ -16,7 +16,7 @@
 
 /// A flow of the Tap back to the page: the HEADPHONE of the M470W.
 pub mod egress;
-/// The audio of the page into the Tap: the M490W and the MIC of the M470W.
+/// The audio of the page into the Tap: the M490W and the MICROPHONE of the M470W.
 pub mod ingest;
 mod plugin;
 pub use plugin::plug;
