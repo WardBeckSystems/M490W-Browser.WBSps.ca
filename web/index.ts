@@ -92,6 +92,22 @@ const knobAngle = (db: number) => -135 + (270 * (db - LEVEL_MIN)) / (LEVEL_MAX -
 const levelText = (db: number) => (db <= LEVEL_MIN ? 'OFF' : `${db > 0 ? '+' : ''}${db} DB`);
 
 /**
+ * M490Q, the guide of the rack: the free module beside the M470W tells how to use the others (user, 2026-12-19: "space
+ * this out with a free module with a guide"; the keys had grown "impossibly huge" to fill the rack).
+ */
+const GUIDE = `<section class="wbs-mod bw-mod bw-guide" data-bw="guide" aria-label="M490Q Browser Guide" title="M490Q: how to use the BROWSER rack">
+  <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>M490Q</span></div>
+  <div class="bw-guide-body">
+    <b>SEND A TAB</b><ol><li>M490W: <i>SHARE</i>, pick a tab or window, tick its audio.</li><li>It goes to the TAP as <code>wbs-flow-browser-tab</code>.</li><li><i>STOP</i> ends the share.</li></ol>
+    <b>SEND THIS COMPUTER</b><ol><li>M490Y: pick <i>OS AUDIO BRIDGE</i> or <i>SCREEN AUDIO</i>.</li><li><i>BRIDGE</i> sends it.</li></ol>
+    <b>TALK</b><ol><li>M470W MIC: pick the microphone; ECHO, NOISE, AGC as you like.</li><li><i>MIC ON</i>: the browser asks once.</li></ol>
+    <b>LISTEN</b><ol><li>HEADPHONE: pick a flow, the OUTPUT and the level.</li><li><i>LISTEN</i>; <i>MUTE</i> to stop.</li></ol>
+    <p>TAP lamp green: the TAP has it.</p>
+  </div>
+  <div class="wbs-mod-does">GUIDE</div>
+</section>`;
+
+/**
  * The view of the BROWSER rack: the M490W and M470W modules.
  *
  * Why: the XTM makes one BrowserView for the INPUTS ▸ BROWSER rack (src/app.ts) and gives it the audio engine.
@@ -249,7 +265,7 @@ export class BrowserView {
         <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>M470W</span></div>
         <div class="bw-cols">${this.micHtml()}${this.hpHtml()}</div>
         <div class="wbs-mod-does">WEB BROWSER MIC / HEADPHONE MONITOR</div>
-      </section></div>`;
+      </section>${GUIDE}</div>`;
     // (a scrolling screen's phase is not a change: samePhase, rack-patch.ts)
     if (samePhase(this.shape, html)) return;
     this.shape = html;
