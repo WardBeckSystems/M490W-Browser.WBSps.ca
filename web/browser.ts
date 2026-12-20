@@ -34,39 +34,39 @@ class BrowserTap {
   online = false;
   ingests: Record<string, IngestStatus> = {};
   listeners: EgressListener[] = [];
-  private listenersCb = new Set<() => void>();
+  private listenerCallbacks = new Set<() => void>();
   private timer = new ShownTimer(500, () => void this.poll());
   private busy = false;
   private shape = '';
 
   /** Calls `cb` when the lamps or the words change (not at each poll). Why: the face draws again only on a change. */
-  onChange(cb: () => void): () => void { this.listenersCb.add(cb); return () => this.listenersCb.delete(cb); }
+  onChange(listener: () => void): () => void { this.listenerCallbacks.add(listener); return () => this.listenerCallbacks.delete(listener); }
   /** Polls while `el` shows. Why: a hidden rack must not load the Tap ("lazy off screen"). */
-  watch(el: Element): void { this.timer.watch(el); }
+  watch(element: Element): void { this.timer.watch(element); }
 
   /**
    * Gets the ingests and the listeners from the Tap one time.
    *
-   * Why: the timer calls it each 500 ms. A Tap that does not answer sets `online` to false.
+   * Why: the timer calls it each 500 milliseconds. A Tap that does not answer sets `online` to false.
    */
   async poll(): Promise<void> {
     if (this.busy) return;
     this.busy = true;
     try {
-      const get = (p: string) => fetch(`${DAEMON}${p}`, { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null));
-      const [i, e] = await Promise.all([get('/api/ingest'), get('/api/egress').catch(() => null)]);
+      const get = (path: string) => fetch(`${DAEMON}${path}`, { cache: 'no-store' }).then((response) => (response.ok ? response.json() : null));
+      const [ingestReply, egressReply] = await Promise.all([get('/api/ingest'), get('/api/egress').catch(() => null)]);
       // A Tap from before 2026-12-12 has only the ingest of the tab (in its router), no list and no microphone.
-      const list: IngestStatus[] = i?.ingests ?? [await get('/api/ingest/browser-tab').catch(() => null)].filter(Boolean).map((t) => ({ ...t, name: 'browser-tab', dbfs: [] }));
-      this.ingests = Object.fromEntries(list.map((s) => [s.name, s]));
-      this.listeners = e?.listeners ?? [];
+      const list: IngestStatus[] = ingestReply?.ingests ?? [await get('/api/ingest/browser-tab').catch(() => null)].filter(Boolean).map((tabStatus) => ({ ...tabStatus, name: 'browser-tab', dbfs: [] }));
+      this.ingests = Object.fromEntries(list.map((ingest) => [ingest.name, ingest]));
+      this.listeners = egressReply?.listeners ?? [];
       this.online = true;
     } catch {
       this.online = false;
       this.ingests = {};
       this.listeners = [];
     } finally { this.busy = false; }
-    const shape = JSON.stringify([this.online, Object.values(this.ingests).map((s) => [s.receiving, s.depth_ms, s.underruns, s.dropped, s.writing])]);
-    if (shape !== this.shape) { this.shape = shape; this.listenersCb.forEach((cb) => cb()); }
+    const shape = JSON.stringify([this.online, Object.values(this.ingests).map((ingest) => [ingest.receiving, ingest.depth_ms, ingest.underruns, ingest.dropped, ingest.writing])]);
+    if (shape !== this.shape) { this.shape = shape; this.listenerCallbacks.forEach((listener) => listener()); }
   }
 }
 

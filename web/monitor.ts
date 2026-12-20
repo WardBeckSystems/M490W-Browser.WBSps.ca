@@ -2,14 +2,14 @@
 /**
  * HEADPHONE MONITOR: any flow of the Tap, played on the output of this browser.
  *
- * Why: an operator on a laptop listens with no install other than the page (XTM #83; user, 2026-12-12: "web browser
+ * Why: an operator on a laptop listens with no install other than the page (XTM (Ward-Beck XTM console) #83; user, 2026-12-12: "web browser
  * microphone and heahone monitor"). Why a separate file: the monitor is one job, apart from the drawing (index.ts)
  * and the microphone (mic.ts). Used by index.ts.
  *
  * - LISTEN opens one WebSocket, /api/egress/<flow> (this repository's rust/ egress.rs). The Tap sends a text hello
- *   {found, label, channels, rate}, then 40 ms of stereo Float32 in each message.
- * - The audio goes into the ring of an AudioWorklet, a small jitter buffer. Playback starts when 80 ms is in. When the
- *   ring is empty, it waits for 80 ms again. When more than 300 ms is in, the oldest audio goes (the live edge).
+ *   {found, label, channels, rate}, then 40 milliseconds of stereo Float32 in each message.
+ * - The audio goes into the ring of an AudioWorklet, a small jitter buffer. Playback starts when 80 milliseconds is in. When the
+ *   ring is empty, it waits for 80 milliseconds again. When more than 300 milliseconds is in, the oldest audio goes (the live edge).
  * - The AudioContext runs at the rate of the flow. Thus this file does not resample.
  * - LEVEL and MUTE are a gain after the worklet. The output device is the device of the context (setSinkId, when the
  *   browser has it).
@@ -21,28 +21,28 @@ import { DAEMON } from './browser';
 
 /** The localStorage key of the picks. Why: the picks stay in this browser after a reload. */
 const KEY = 'xtm.browser.monitor';
-/** The audio in the ring before playback starts, in ms. Why: it absorbs the jitter of the network. */
-const TARGET_MS = 80;
-/** The maximum audio in the ring, in ms. More than this, and the ring goes back to TARGET_MS. Why: the delay stays short. */
-const MAX_MS = 300;
-/** The lowest LEVEL, in dB. At this level the gain is 0. Why: the LEVEL control of index.ts has this range. */
-export const LEVEL_MIN = -60;
-/** The highest LEVEL, in dB. Why: the LEVEL control of index.ts has this range. */
-export const LEVEL_MAX = 6;
+/** The audio in the ring before playback starts, in milliseconds. Why: it absorbs the jitter of the network. */
+const TARGET_MILLISECONDS = 80;
+/** The maximum audio in the ring, in milliseconds. More than this, and the ring goes back to TARGET_MS. Why: the delay stays short. */
+const MAXIMUM_MILLISECONDS = 300;
+/** The lowest LEVEL, in decibels. At this level the gain is 0. Why: the LEVEL control of index.ts has this range. */
+export const LEVEL_MINIMUM = -60;
+/** The highest LEVEL, in decibels. Why: the LEVEL control of index.ts has this range. */
+export const LEVEL_MAXIMUM = 6;
 
 /** The picks that this browser keeps. Why: `load` and `save` use the same shape. */
 interface Saved { flow: string; sink: string; level: number; mute: boolean }
-/** Reads the picks, or the defaults (the master, −12 dB). Why: the picks come back after a reload. */
+/** Reads the picks, or the defaults (the master, −12 decibels). Why: the picks come back after a reload. */
 const load = (): Saved => {
-  const d: Saved = { flow: 'wbs-flow-master-stereo', sink: '', level: -12, mute: false };
-  try { return { ...d, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { return d; }
+  const defaults: Saved = { flow: 'wbs-flow-master-stereo', sink: '', level: -12, mute: false };
+  try { return { ...defaults, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { return defaults; }
 };
 
 /**
  * The source of the AudioWorklet: a stereo ring with a jitter buffer. It reports the depth, the underruns and the
  * dropped frames each 50 blocks.
  *
- * Why: the audio must play on the audio thread, with no gaps from the main thread. A Blob URL loads it, so that the
+ * Why: the audio must play on the audio thread, with no gaps from the main thread. A Blob URL (Uniform Resource Locator) loads it, so that the
  * face needs no extra file.
  */
 const WORKLET = `
@@ -76,7 +76,7 @@ registerProcessor('wbs-monitor', WbsMonitor);
 `;
 
 /** An AudioContext that can have `setSinkId`. Why: not every browser has `setSinkId` on a context. */
-type SinkCtx = AudioContext & { setSinkId?: (id: string) => Promise<void> };
+type SinkAudioContext = AudioContext & { setSinkId?: (id: string) => Promise<void> };
 
 /**
  * The headphone monitor: the socket, the jitter buffer, LEVEL, MUTE and the output.
@@ -85,21 +85,21 @@ type SinkCtx = AudioContext & { setSinkId?: (id: string) => Promise<void> };
  * and `setMute`.
  */
 class HeadphoneMonitor {
-  s: Saved = load();
+  saved: Saved = load();
   on = false;
   /** The hello of the Tap: the flow is found, and its name, channels and rate. */
   hello: { found: boolean; label?: string; channels?: number; rate?: number } | null = null;
-  /** The jitter buffer: the ms in it, the times it was empty, the frames dropped (from the worklet, two times each second). */
-  buf = { ms: 0, under: 0, drop: 0 };
+  /** The jitter buffer: the milliseconds in it, the times it was empty, the frames dropped (from the worklet, two times each second). */
+  jitterBuffer = { milliseconds: 0, under: 0, drop: 0 };
   /** True while the socket is open. */
   linked = false;
   outputs: { id: string; label: string }[] = [];
-  private ws: WebSocket | null = null;
-  private ctx: SinkCtx | null = null;
+  private socket: WebSocket | null = null;
+  private audioContext: SinkAudioContext | null = null;
   private node: AudioWorkletNode | null = null;
   private gain: GainNode | null = null;
   private retry = 0;
-  private gen = 0;
+  private generation = 0;
   private held = 0;
   private heldAt = 0;
   private listeners = new Set<() => void>();
@@ -108,32 +108,32 @@ class HeadphoneMonitor {
   readonly canPickOutput = typeof AudioContext !== 'undefined' && 'setSinkId' in AudioContext.prototype;
 
   /** Calls `cb` at each change. Why: the face draws the HEADPHONE section again. */
-  onChange(cb: () => void): () => void { this.listeners.add(cb); return () => this.listeners.delete(cb); }
+  onChange(listener: () => void): () => void { this.listeners.add(listener); return () => this.listeners.delete(listener); }
   /** Tells each listener of a change. Why: one place for each change of state. */
-  private emit(): void { this.listeners.forEach((cb) => cb()); }
+  private emit(): void { this.listeners.forEach((listener) => listener()); }
   /** Keeps the picks in this browser. Why: the picks stay after a reload. */
-  private save(): void { try { localStorage.setItem(KEY, JSON.stringify(this.s)); } catch { /* none */ } }
+  private save(): void { try { localStorage.setItem(KEY, JSON.stringify(this.saved)); } catch { /* none */ } }
 
-  /** Gives the level that is heard, in dBFS after LEVEL and MUTE, held and falling approx. 20 dB each second. Why: the VU of HEADPHONE shows it. */
-  peakDb(): number {
-    if (!this.on || this.s.mute) return -120;
-    const p = this.held * Math.pow(0.1, (performance.now() - this.heldAt) / 1000) * Math.pow(10, this.s.level / 20);
-    return p > 1e-6 ? 20 * Math.log10(p) : -120;
+  /** Gives the level that is heard, in dBFS after LEVEL and MUTE, held and falling approximately 20 decibels each second. Why: the VU (Volume Unit) of HEADPHONE shows it. */
+  peakDecibels(): number {
+    if (!this.on || this.saved.mute) return -120;
+    const peak = this.held * Math.pow(0.1, (performance.now() - this.heldAt) / 1000) * Math.pow(10, this.saved.level / 20);
+    return peak > 1e-6 ? 20 * Math.log10(peak) : -120;
   }
 
   /** Gets the outputs that the browser lists. Why: the OUTPUT pick shows them. */
   async listOutputs(): Promise<void> {
     try {
       const all = await navigator.mediaDevices.enumerateDevices();
-      this.outputs = all.filter((d) => d.kind === 'audiooutput' && d.deviceId && d.deviceId !== 'default' && d.deviceId !== 'communications')
-        .map((d, k) => ({ id: d.deviceId, label: d.label || `OUTPUT ${k + 1}` }));
+      this.outputs = all.filter((device) => device.kind === 'audiooutput' && device.deviceId && device.deviceId !== 'default' && device.deviceId !== 'communications')
+        .map((device, deviceIndex) => ({ id: device.deviceId, label: device.label || `OUTPUT ${deviceIndex + 1}` }));
     } catch { this.outputs = []; }
   }
 
   /** Picks the SOURCE flow and opens the socket again while LISTEN is in. Why: the SOURCE pick calls it. */
   setFlow(flow: string): void {
-    if (flow === this.s.flow) return;
-    this.s.flow = flow;
+    if (flow === this.saved.flow) return;
+    this.saved.flow = flow;
     this.save();
     if (this.on) { this.close(); this.open(); }
     this.emit();
@@ -141,27 +141,27 @@ class HeadphoneMonitor {
 
   /** Picks the output device. Why: the OUTPUT pick calls it. */
   setSink(id: string): void {
-    this.s.sink = id;
+    this.saved.sink = id;
     this.save();
-    void this.ctx?.setSinkId?.(id).catch(() => {});
+    void this.audioContext?.setSinkId?.(id).catch(() => {});
     this.emit();
   }
 
-  /** Sets LEVEL in dB, in the range LEVEL_MIN … LEVEL_MAX. Why: the LEVEL control calls it. */
-  setLevel(db: number): void {
-    this.s.level = Math.max(LEVEL_MIN, Math.min(LEVEL_MAX, Math.round(db)));
+  /** Sets LEVEL in decibels, in the range LEVEL_MIN … LEVEL_MAX. Why: the LEVEL control calls it. */
+  setLevel(decibels: number): void {
+    this.saved.level = Math.max(LEVEL_MINIMUM, Math.min(LEVEL_MAXIMUM, Math.round(decibels)));
     this.save();
     this.applyGain();
   }
 
   /** Sets MUTE. Why: the MUTE key calls it. */
-  setMute(m: boolean): void { this.s.mute = m; this.save(); this.applyGain(); this.emit(); }
+  setMute(mute: boolean): void { this.saved.mute = mute; this.save(); this.applyGain(); this.emit(); }
 
-  /** Sets the gain from LEVEL and MUTE, with a 15 ms ramp. Why: a step in the gain gives a click. */
+  /** Sets the gain from LEVEL and MUTE, with a 15 milliseconds ramp. Why: a step in the gain gives a click. */
   private applyGain(): void {
-    if (!this.gain || !this.ctx) return;
-    const g = this.s.mute || this.s.level <= LEVEL_MIN ? 0 : Math.pow(10, this.s.level / 20);
-    this.gain.gain.setTargetAtTime(g, this.ctx.currentTime, 0.015);
+    if (!this.gain || !this.audioContext) return;
+    const gain = this.saved.mute || this.saved.level <= LEVEL_MINIMUM ? 0 : Math.pow(10, this.saved.level / 20);
+    this.gain.gain.setTargetAtTime(gain, this.audioContext.currentTime, 0.015);
   }
 
   /** Turns LISTEN in or out. Why: the LISTEN key calls it. The AudioContext can start now, because a click started it. */
@@ -178,38 +178,38 @@ class HeadphoneMonitor {
    * Why: the audio comes from the Tap on this socket. `gen` ignores the messages of an old socket.
    */
   private open(): void {
-    const gen = ++this.gen;
+    const generation = ++this.generation;
     window.clearTimeout(this.retry);
-    let ws: WebSocket;
-    try { ws = new WebSocket(`${DAEMON.replace(/^http/, 'ws')}/api/egress/${encodeURIComponent(this.s.flow)}`); } catch { this.again(gen); return; }
-    ws.binaryType = 'arraybuffer';
-    this.ws = ws;
-    ws.onopen = () => { if (gen === this.gen) { this.linked = true; this.emit(); } };
-    ws.onclose = () => { if (gen !== this.gen) return; this.linked = false; this.ws = null; this.emit(); this.again(gen); };
-    ws.onmessage = (e) => {
-      if (gen !== this.gen) return;
-      if (typeof e.data === 'string') { void this.greet(e.data, gen); return; }
-      const b = new Float32Array(e.data as ArrayBuffer);
+    let socket: WebSocket;
+    try { socket = new WebSocket(`${DAEMON.replace(/^http/, 'ws')}/api/egress/${encodeURIComponent(this.saved.flow)}`); } catch { this.again(generation); return; }
+    socket.binaryType = 'arraybuffer';
+    this.socket = socket;
+    socket.onopen = () => { if (generation === this.generation) { this.linked = true; this.emit(); } };
+    socket.onclose = () => { if (generation !== this.generation) return; this.linked = false; this.socket = null; this.emit(); this.again(generation); };
+    socket.onmessage = (messageEvent) => {
+      if (generation !== this.generation) return;
+      if (typeof messageEvent.data === 'string') { void this.greet(messageEvent.data, generation); return; }
+      const samples = new Float32Array(messageEvent.data as ArrayBuffer);
       const fall = Math.pow(0.1, (performance.now() - this.heldAt) / 1000);
-      let p = this.held * fall;
-      for (let i = 0; i < b.length; i++) { const v = Math.abs(b[i]!); if (v > p) p = v; }
-      this.held = p;
+      let peak = this.held * fall;
+      for (let sampleIndex = 0; sampleIndex < samples.length; sampleIndex++) { const magnitude = Math.abs(samples[sampleIndex]!); if (magnitude > peak) peak = magnitude; }
+      this.held = peak;
       this.heldAt = performance.now();
-      this.node?.port.postMessage(b, [b.buffer]);
+      this.node?.port.postMessage(samples, [samples.buffer]);
     };
   }
 
   /** Opens the socket again after 2 s while LISTEN is in. Why: the monitor comes back when the Tap starts again. */
-  private again(gen: number): void {
-    if (!this.on || gen !== this.gen) return;
-    this.retry = window.setTimeout(() => { if (this.on && gen === this.gen) this.open(); }, 2000);
+  private again(generation: number): void {
+    if (!this.on || generation !== this.generation) return;
+    this.retry = window.setTimeout(() => { if (this.on && generation === this.generation) this.open(); }, 2000);
   }
 
   /** Reads the hello of the Tap. When the rate is new, it makes a new context at that rate. Why: no resampling in the page. */
-  private async greet(text: string, gen: number): Promise<void> {
+  private async greet(text: string, generation: number): Promise<void> {
     try { this.hello = JSON.parse(text); } catch { return; }
     const rate = this.hello?.rate;
-    if (this.hello?.found && rate && (!this.ctx || this.ctx.sampleRate !== rate)) await this.context(rate, gen);
+    if (this.hello?.found && rate && (!this.audioContext || this.audioContext.sampleRate !== rate)) await this.context(rate, generation);
     this.emit();
   }
 
@@ -218,32 +218,32 @@ class HeadphoneMonitor {
    *
    * Why: the context must run at the rate of the flow. A context from an old socket (`gen`) is not used.
    */
-  private async context(rate: number, gen: number): Promise<void> {
+  private async context(rate: number, generation: number): Promise<void> {
     this.dropContext();
-    let ctx: SinkCtx;
-    try { ctx = new AudioContext({ sampleRate: rate, latencyHint: 'interactive' }) as SinkCtx; } catch { return; }
-    this.ctx = ctx;
+    let audioContext: SinkAudioContext;
+    try { audioContext = new AudioContext({ sampleRate: rate, latencyHint: 'interactive' }) as SinkAudioContext; } catch { return; }
+    this.audioContext = audioContext;
     const url = URL.createObjectURL(new Blob([WORKLET], { type: 'application/javascript' }));
-    try { await ctx.audioWorklet.addModule(url); } catch { return; } finally { URL.revokeObjectURL(url); }
-    if (gen !== this.gen || this.ctx !== ctx) return;
-    const node = new AudioWorkletNode(ctx, 'wbs-monitor', {
+    try { await audioContext.audioWorklet.addModule(url); } catch { return; } finally { URL.revokeObjectURL(url); }
+    if (generation !== this.generation || this.audioContext !== audioContext) return;
+    const node = new AudioWorkletNode(audioContext, 'wbs-monitor', {
       numberOfInputs: 0, numberOfOutputs: 1, outputChannelCount: [2],
-      processorOptions: { cap: rate, target: Math.round((rate * TARGET_MS) / 1000), max: Math.round((rate * MAX_MS) / 1000) },
+      processorOptions: { cap: rate, target: Math.round((rate * TARGET_MILLISECONDS) / 1000), max: Math.round((rate * MAXIMUM_MILLISECONDS) / 1000) },
     });
-    node.port.onmessage = (e: MessageEvent<{ depth: number; under: number; drop: number }>) => {
-      const d = e.data, ms = Math.round((d.depth * 1000) / rate);
-      const moved = d.under !== this.buf.under || d.drop !== this.buf.drop;
-      this.buf = { ms, under: d.under, drop: d.drop };
+    node.port.onmessage = (messageEvent: MessageEvent<{ depth: number; under: number; drop: number }>) => {
+      const report = messageEvent.data, milliseconds = Math.round((report.depth * 1000) / rate);
+      const moved = report.under !== this.jitterBuffer.under || report.drop !== this.jitterBuffer.drop;
+      this.jitterBuffer = { milliseconds: milliseconds, under: report.under, drop: report.drop };
       if (moved) this.emit();
     };
-    const gain = ctx.createGain();
-    node.connect(gain).connect(ctx.destination);
+    const gain = audioContext.createGain();
+    node.connect(gain).connect(audioContext.destination);
     this.node = node;
     this.gain = gain;
     gain.gain.value = 0;
     this.applyGain();
-    if (this.s.sink && ctx.setSinkId) await ctx.setSinkId(this.s.sink).catch(() => {});
-    if (ctx.state === 'suspended') await ctx.resume().catch(() => {});
+    if (this.saved.sink && audioContext.setSinkId) await audioContext.setSinkId(this.saved.sink).catch(() => {});
+    if (audioContext.state === 'suspended') await audioContext.resume().catch(() => {});
   }
 
   /** Disconnects and closes the context. Why: a new rate or LISTEN out needs a new context or none. */
@@ -251,21 +251,21 @@ class HeadphoneMonitor {
     try { this.node?.disconnect(); } catch { /* gone */ }
     this.node = null;
     this.gain = null;
-    void this.ctx?.close().catch(() => {});
-    this.ctx = null;
+    void this.audioContext?.close().catch(() => {});
+    this.audioContext = null;
   }
 
   /** Closes the socket and clears the state. With `all`, it also closes the context. Why: a new SOURCE keeps the context; LISTEN out does not. */
   private close(all = false): void {
-    this.gen++;
+    this.generation++;
     window.clearTimeout(this.retry);
-    const ws = this.ws;
-    this.ws = null;
+    const socket = this.socket;
+    this.socket = null;
     this.linked = false;
-    if (ws) { ws.onclose = null; ws.onmessage = null; try { ws.close(); } catch { /* gone */ } }
+    if (socket) { socket.onclose = null; socket.onmessage = null; try { socket.close(); } catch { /* gone */ } }
     this.hello = null;
     this.held = 0;
-    this.buf = { ms: 0, under: 0, drop: 0 };
+    this.jitterBuffer = { milliseconds: 0, under: 0, drop: 0 };
     if (all) this.dropContext();
   }
 }
