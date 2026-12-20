@@ -88,10 +88,16 @@ impl Plugin for BrowserPlugin {
     }
 }
 
+/// The application, as it declares itself (wbs_plugin::shape): its name, model, domain and the MXL flows it makes.
+///
+/// Why: the SDP and the NMOS senders tag each flow with its app, its domain and the domain's shape.
+pub static APP: wbs_plugin::shape::App = wbs_plugin::shape::App { name: "BROWSER", model: "M490W", domain: wbs_plugin::shape::Domain::Inputs, flows: &["wbs-flow-browser-"] };
+
 /// Connects BROWSER to the host: it registers the plugin and the signal path of its flows.
 ///
 /// Why: the Tap host calls this function when it starts. Without it, the routes and the flows are not there.
 pub fn plug() {
+    wbs_plugin::shape::declare(&APP);
     wbs_plugin::register(&BrowserPlugin);
     wbs_plugin::path::provide(hop);
 }
@@ -133,5 +139,12 @@ mod tests {
         assert!(matches!(p.egress("/api/egress/a b", ""), Some(Err(_))));
         assert!(super::hop("wbs-flow-browser-tab").is_some());
         assert!(super::hop("wbs-router-out-1").is_none());
+    }
+
+    #[test]
+    fn declares_itself() {
+        wbs_plugin::shape::declare(&super::APP);
+        let a = wbs_plugin::shape::app_of("wbs-flow-browser-mic").expect("wbs-flow-browser-mic has its app");
+        assert_eq!((a.name, a.domain), ("BROWSER", wbs_plugin::shape::Domain::Inputs));
     }
 }
