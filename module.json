@@ -36,6 +36,23 @@
         "TURN the knob to set your level.",
         "WATCH the lamp at LINK turn green."
       ]
+    },
+    {
+      "model": "M490Q",
+      "name": "Browser Guide",
+      "foot": "GUIDE",
+      "does": "HOW TO USE THE BROWSER RACK",
+      "view": "browser",
+      "archive": null,
+      "from": null,
+      "core": { "repo": "WardBeckSystems/M490W-Browser.WBSps.ca", "path": "web/index.ts", "crate": null },
+      "engine": null,
+      "io": { "in": "none", "out": "none" },
+      "guide": [
+        "PICK a part: SEND A TAB or TALK.",
+        "SET each module as its steps say.",
+        "WATCH the TAP lamp turn green."
+      ]
     }
   ]
 }
