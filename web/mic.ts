@@ -55,9 +55,9 @@ class BrowserMicrophone {
   private save(): void { try { localStorage.setItem(KEY, JSON.stringify(this.saved)); } catch { /* none */ } }
 
   /** Gives the level of the microphone, in dBFS (−120 when off or quiet). Why: the VU (Volume Unit) of the MICROPHONE section shows it. */
-  peakDecibels(): number { return this.on ? this.uplink.peakDb()[0] ?? -120 : -120; }
+  peakDecibels(): number { return this.on ? this.uplink.peakDecibels()[0] ?? -120 : -120; }
   /** Gives the VU level (300 milliseconds average) of the microphone in decibels (−120: off). Why: the VU of the face reads the average, not the peak. */
-  vuDecibels(): number { return this.on ? this.uplink.vuDb()[0] ?? -120 : -120; }
+  vuDecibels(): number { return this.on ? this.uplink.vuDecibels()[0] ?? -120 : -120; }
   /** Tells if the uplink sends now. Why: the face shows this on the TAP screen. */
   get sending(): boolean { return this.uplink.sending; }
 

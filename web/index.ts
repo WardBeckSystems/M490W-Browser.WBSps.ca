@@ -286,7 +286,7 @@ export class BrowserView {
   private paint(): void {
     const up = sharedTabUplink(() => DAEMON);
     const decibels: Record<string, number> = {
-      tab: up.sending ? Math.max(...up.vuDb()) : -120,
+      tab: up.sending ? Math.max(...up.vuDecibels()) : -120,
       mic: browserMicrophone.vuDecibels(),
       hp: monitor.peakDecibels(),
     };
