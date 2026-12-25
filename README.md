@@ -5,9 +5,11 @@
 |---|---|---|---|---|
 | **M490W Web Browser Receiver** | A SHARED TAB OR WINDOW INTO THE TAP | [#browser](https://xtm.wbsps.ca/#browser) | new; from [M490](https://github.com/WardBeckSystems/MODULES.INPUT-PRE-AMPS.M490-Stereo-Input-Module) | [wbs-browser](https://github.com/WardBeckSystems/M490W-Browser.WBSps.ca/tree/main/rust/src) |
 | **M470W Web Browser Microphone and Headphone Monitor** | THIS COMPUTER'S MICROPHONE IN, ANY FLOW OUT | [#browser](https://xtm.wbsps.ca/#browser) | new; from [M470](https://github.com/WardBeckSystems/MODULES.INPUT-PRE-AMPS.M470-Input-Module) | [wbs-browser](https://github.com/WardBeckSystems/M490W-Browser.WBSps.ca/tree/main/rust/src) |
+| **M490Q Browser Guide** | HOW TO USE THE BROWSER RACK | [#browser](https://xtm.wbsps.ca/#browser) | new module | [web/index.ts](https://github.com/WardBeckSystems/M490W-Browser.WBSps.ca/blob/main/web/index.ts) |
 <!-- /made:top -->
 
-Two modules that join this web browser to the Ward-Beck Audio Tap. Nothing is installed but the page.
+Two modules join this web browser to the Ward-Beck Audio Tap. A third module, the M490Q guide, tells how to use them.
+The browser installs nothing but the page.
 
 - **M490W Web Browser Receiver** (one wide): the audio of a browser tab or window, into the Tap.
 - **M470W Web Browser Microphone and Headphone Monitor** (two wide): this computer's microphone into the Tap, and any
@@ -63,6 +65,12 @@ Open the XTM at [#browser](https://xtm.wbsps.ca/#browser). The [Ward-Beck Audio 
 5. PUSH LISTEN.
 6. TURN the knob to set your level.
 7. WATCH the lamp at LINK turn green.
+
+**M490Q Browser Guide**
+
+1. PICK a part: SEND A TAB or TALK.
+2. SET each module as its steps say.
+3. WATCH the TAP lamp turn green.
 <!-- /made:use -->
 
 ## Controls
@@ -161,25 +169,25 @@ Crate [`wbs-browser`](https://github.com/WardBeckSystems/M490W-Browser.WBSps.ca/
 
 | Public item | What it does |
 |---|---|
-| `const CHUNK_MS: u64 = 40` (`egress`) | The length of each binary message, in ms. |
-| `fn valid_flow(id: &str) -> bool` (`egress`) | Tells if `id` is a flow id that the egress accepts: letters, digits and `- _ . :`, max. 128 characters. |
-| `fn to_stereo_le(planar: &[Vec<f32>], n: usize) -> Vec<u8>` (`egress`) | Changes planar samples into interleaved stereo little-endian Float32. |
-| `fn place(next: u64, end: u64, chunk: u64, max: u64) -> (u64, u64)` (`egress`) | Gives the next read position and the dropped frames: (start, dropped). |
+| `const CHUNK_MILLISECONDS: u64 = 40` (`egress`) | The length of each binary message, in milliseconds. |
+| `fn valid_flow(id: &str) -> bool` (`egress`) | Tells if `id` is a flow id that the egress accepts: letters, digits and `- _ . :`, maximum 128 characters. |
+| `fn to_stereo_le(planar: &[Vec<f32>], frame_count: usize) -> Vec<u8>` (`egress`) | Changes planar samples into interleaved stereo little-endian Float32. |
+| `fn place(next: u64, end: u64, chunk: u64, maximum_behind: u64) -> (u64, u64)` (`egress`) | Gives the next read position and the dropped frames: (start, dropped). |
 | `struct FlowEgress` (`egress`) | One page that listens to one flow. |
 | `fn new(flow: &str) -> FlowEgress` (`egress`, `FlowEgress`) | Makes the egress for `flow` and adds it to the listeners. |
 | `fn all() -> Value` (`egress`) | GET /api/egress: the chunk, the limit and each listener. |
 | `fn status(flow: &str) -> Value` (`egress`) | GET /api/egress/&lt;flow> without an upgrade: the flow and its number of listeners. |
 | `fn flows() -> Vec<String>` (`egress`) | Gives the flows that pages listen to now, sorted, each one time. |
-| `const RATE: u32 = 48000` (`ingest`) | The sample rate of each ingest, in Hz. |
-| `struct Spec` (`ingest`) | One named ingest. |
-| `const INGESTS: [Spec; 2]` (`ingest`) | Each ingest, in the order of the BROWSER bucket. |
-| `fn spec(name: &str) -> Option<(usize, &'static Spec)>` (`ingest`) | Gives the index and the spec of the ingest named `name`. |
-| `fn spec_of_flow(flow: &str) -> Option<&'static Spec>` (`ingest`) | Gives the ingest that writes `flow`. |
-| `fn decode(body: &[u8], channels: usize) -> Result<Vec<f32>, String>` (`ingest`) | Decodes one chunk: raw little-endian Float32, whole interleaved frames of `channels`, max. 1 s. |
+| `const RATE: u32 = 48000` (`ingest`) | The sample rate of each ingest, in hertz. |
+| `struct IngestSpecification` (`ingest`) | One named ingest. |
+| `const INGESTS: [IngestSpecification; 2]` (`ingest`) | Each ingest, in the order of the BROWSER bucket. |
+| `fn specification(name: &str) -> Option<(usize, &'static IngestSpecification)>` (`ingest`) | Gives the index and the specification of the ingest named `name`. |
+| `fn specification_of_flow(flow: &str) -> Option<&'static IngestSpecification>` (`ingest`) | Gives the ingest that writes `flow`. |
+| `fn decode(body: &[u8], channels: usize) -> Result<Vec<f32>, String>` (`ingest`) | Decodes one chunk: raw little-endian Float32, whole interleaved frames of `channels`, maximum 1 s. |
 | `struct Queue` (`ingest`) | The queue between the chunks of the page and the clock (interleaved samples). |
-| `fn new(ch: usize) -> Queue` (`ingest`, `Queue`) | Makes an empty queue for `ch` channels. |
-| `fn push(&mut self, s: &[f32])` (`ingest`, `Queue`) | Adds one chunk (interleaved). |
-| `fn take(&mut self, n: usize) -> Vec<Vec<f64>>` (`ingest`, `Queue`) | Takes `n` frames out, planar. |
+| `fn new(channel_count: usize) -> Queue` (`ingest`, `Queue`) | Makes an empty queue for `ch` channels. |
+| `fn push(&mut self, interleaved: &[f32])` (`ingest`, `Queue`) | Adds one chunk (interleaved). |
+| `fn take(&mut self, frame_count: usize) -> Vec<Vec<f64>>` (`ingest`, `Queue`) | Takes `n` frames out, planar. |
 | `fn post(name: &str, body: &[u8]) -> Result<(), String>` (`ingest`) | POST /api/ingest/&lt;name>: puts the chunk into the queue. |
 | `fn status(name: &str) -> Option<Value>` (`ingest`) | GET /api/ingest/&lt;name>: the state of one ingest, or `None` for an unknown name. |
 | `fn all() -> Value` (`ingest`) | GET /api/ingest: the state of each ingest. |
@@ -192,12 +200,10 @@ Crate [`wbs-browser`](https://github.com/WardBeckSystems/M490W-Browser.WBSps.ca/
 | `const DAEMON` | [web/browser.ts](web/browser.ts) | The address of the Tap. |
 | `const browserTap` | [web/browser.ts](web/browser.ts) | The one poll of the BROWSER bucket. |
 | `class BrowserView` | [web/index.ts](web/index.ts) | The view of the BROWSER bucket: the M490W and M470W modules. |
-| `const browserMic` | [web/mic.ts](web/mic.ts) | The one microphone of the page. |
-| `const LEVEL_MIN` | [web/monitor.ts](web/monitor.ts) | The lowest LEVEL, in dB. |
-| `const LEVEL_MAX` | [web/monitor.ts](web/monitor.ts) | The highest LEVEL, in dB. |
-| `const headphoneMonitor` | [web/monitor.ts](web/monitor.ts) | The one headphone monitor of the page. |
+| `const browserMicrophone` | [web/mic.ts](web/mic.ts) | The one microphone of the page. |
+| `const headphoneMonitor` | [web/monitor.ts](web/monitor.ts) | The one headphone monitor of the page: the shell's flow player (src/audio/flow-player.ts) with the M470W's picks. |
 | `shortFlowName(label)` | [web/screen-name.ts](web/screen-name.ts) | Gives the short name of a flow for a small screen: no brand at the start, no format in brackets, no "FLOW" at the end. |
-| `screenLines(text, cols)` | [web/screen-name.ts](web/screen-name.ts) | Gives `text` on two lines of max. `cols` characters. |
+| `screenLines(text, columns)` | [web/screen-name.ts](web/screen-name.ts) | Gives `text` on two lines of maximum `cols` characters. |
 
 `data-*` handles (the code looks for them): `data-bw-level`, `data-bw-level-val`, `data-bw-listen`, `data-bw-mic`, `data-bw-mic-dev`, `data-bw-mute`, `data-bw-out`, `data-bw-proc`, `data-bw-share`, `data-bw-src`, `data-bw-vu`.
 
@@ -218,18 +224,18 @@ The example [rust/examples/use_it.rs](rust/examples/use_it.rs):
 
 ```rust
 //! Takes chunks of a page's audio and plays them at a steady clock, as the Tap does for the M490W and the M470W.
-use wbs_browser::ingest::{decode, spec, Queue};
+use wbs_browser::ingest::{decode, specification, Queue};
 
 fn main() -> Result<(), String> {
-    let (_, mic) = spec("browser-mic").ok_or("no such ingest")?;
-    let mut queue = Queue::new(mic.channels);
-    // Two chunks of 40 ms, as the page sends them: little-endian Float32, interleaved, 48 kHz.
-    let chunk: Vec<u8> = std::iter::repeat_n(0.5f32.to_le_bytes(), 1920 * mic.channels).flatten().collect();
+    let (_, microphone) = specification("browser-mic").ok_or("no such ingest")?;
+    let mut queue = Queue::new(microphone.channels);
+    // Two chunks of 40 milliseconds, as the page sends them: little-endian Float32, interleaved, 48 kHz.
+    let chunk: Vec<u8> = std::iter::repeat_n(0.5f32.to_le_bytes(), 1920 * microphone.channels).flatten().collect();
     for _ in 0..2 {
-        queue.push(&decode(&chunk, mic.channels)?);
+        queue.push(&decode(&chunk, microphone.channels)?);
     }
-    let block = queue.take(48); // 1 ms, one list for each channel; silence until 80 ms is in the queue
-    println!("{}: {} ch, first sample {}", mic.flow, block.len(), block[0][0]);
+    let block = queue.take(48); // 1 millisecond, one list for each channel; silence until 80 milliseconds is in the queue
+    println!("{}: {} ch, first sample {}", microphone.flow, block.len(), block[0][0]);
     Ok(())
 }
 ```
@@ -254,7 +260,7 @@ npm install && npx vite
 - **As a face**: the XTM mounts this repo as `Browser.WBSps.ca/`. The face imports the parts that it shares (the module shell, the dot screens) from the `src/` of the XTM, so it runs inside the XTM or a page with that folder. The XTM uses it so (`src/app.ts`):
 
   ```ts
-  mountLazy(browserStageEl, () => import('../Browser.WBSps.ca/web'), (m, el) => new m.BrowserView(el, audio).build());
+  mountLazy(browserStageElement, () => import('../Browser.WBSps.ca/web'), (loaded, element) => new loaded.BrowserView(element, audio).build());
   ```
 - **Licence**: Apache 2.0 ([LICENSE](LICENSE), [NOTICE](NOTICE)). Keep the notices. Ward-Beck Systems is a trademark; the licence does not cover the name.
 <!-- /made:reuse -->
@@ -262,6 +268,9 @@ npm install && npx vite
 - **The audio in any module**: pick `BROWSER TAB` or `BROWSER MIC` in any flow list.
 - **Another page or program**: send audio to `/api/ingest/browser-mic`, or read a flow from `/api/egress/<flow>` (see API).
   No XTM is needed.
+- **Access**: the Tap answers a program that sends no `Origin`, and Ward-Beck pages. It refuses other web pages (403).
+  To allow a page, set `WBS_ALLOW_ORIGINS`.
+- **Replies**: `POST /api/ingest/<name>` answers 204. A body that is not whole frames, or is longer than 1 s, is refused.
 - **The Rust code**: crate `wbs-browser`. `ingest::Queue` joins a sender's clock to the Tap's clock and has no other
   needs; `rust/examples/use_it.rs` shows it.
 
@@ -291,7 +300,7 @@ Flows like any other: every flow picker (the console's channels, PLACEMENT, the 
 | `web/index.ts` | The face: `BrowserView` draws M490W and M470W and sends the clicks |
 | `web/browser.ts` | The poll of the Tap: the state of the ingests and the listeners |
 | `web/mic.ts` | The microphone and its uplink |
-| `web/monitor.ts` | The headphone monitor: the socket, the jitter buffer, LEVEL, MUTE, the output |
+| `web/monitor.ts` | The player of the M470W and its picks. The socket, jitter buffer, LEVEL, MUTE and output are in `src/audio/flow-player.ts` of the XTM |
 | `web/screen-name.ts` | The names on the two-row screens: short, in whole words |
 | `web/browser.css` | The styles of the faces, in the tokens of the theme |
 | `rust/src/lib.rs` | The crate root: the user request and the list of files |
@@ -306,6 +315,31 @@ Flows like any other: every flow picker (the console's channels, PLACEMENT, the 
 The faces import the page uplink through the XTM shell (`src/modules/tab-uplink.ts`, which re-exports
 `WebRouter/src/tab-uplink.ts`), not from WebRouter. The egress WebSocket is in the Tap host (`host/src/http.rs`,
 `Plugin::egress`).
+
+## Install and deploy
+
+The BROWSER engine is part of the Ward-Beck Audio Tap. You do not install it separately.
+
+1. Install the Audio Tap. Do the steps in the [Quick Start of the Tap](https://github.com/WardBeckSystems/Ward-Beck-Audio-Tap#readme).
+2. Open the XTM at [#browser](https://xtm.wbsps.ca/#browser).
+
+To deploy a change (maintainer):
+
+1. Commit the change in its repository. Then move the submodule pointer in the XTM and in the Tap.
+2. Engine: in the Tap, run `cargo build --release`. Then run `bash linux/install.sh`.
+3. Face: in the XTM, run `python3 deploy.py --dry-run --no-bump`. This builds and tests, but does not upload.
+4. Run `python3 deploy.py` to upload the XTM.
+
+## MIDI 2.0
+
+MIDI (Musical Instrument Digital Interface) 2.0 profile: [midi/README.md](midi/README.md) and
+[midi/profile.json](midi/profile.json). A tool writes these files. Do not edit them.
+
+- The profile is a draft. It uses the development manufacturer identifier 7D.
+- The profile is not registered with the MIDI Association.
+- Bucket CONTROL (19), profile `7D 00 00 13 01`.
+- This module publishes no parameters. Thus the profile lists none.
+- The [MIDI module](https://github.com/WardBeckSystems/MIDI.WBSps.ca) of the Tap serves the MIDI devices.
 
 ## Licence
 
