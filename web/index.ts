@@ -43,6 +43,7 @@ import { browserTap, DAEMON, type IngestStatus } from './browser';
 import { browserMicrophone, type ProcessingKey } from './mic';
 import { headphoneMonitor as monitor, LEVEL_MINIMUM, LEVEL_MAXIMUM } from './monitor';
 import { shortFlowName, screenLines } from './screen-name';
+import { escapeMarkup } from '../../src/core/escape-markup';
 
 /**
  * The part of the audio engine of the page (src/audio/audio-engine.ts) that this rack uses.
@@ -56,9 +57,6 @@ export interface BrowserAudio {
   stopTabShare?(): void;
 }
 
-/** Escapes text for HTML (HyperText Markup Language). Why: tab titles and device names go into innerHTML. */
-const escapeHtml = (value: unknown): string =>
-  String(value ?? '').replace(/[&<>"]/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[character]!));
 /** The width of each dot-matrix screen, in characters. Why: all screens on the modules have the same width. */
 const SCREEN_COLUMNS = 7;
 /** Gives a name on two rows of a dot-matrix screen, in whole words (screenLines). Why: titles and device names are long. */
@@ -177,7 +175,7 @@ export class BrowserView {
     return { stream, information: stream ? this.audio?.tabInfo ?? null : null };
   }
 
-  /** Gives the HTML of the M490W module. Why: `render` draws the rack from the state. */
+  /** Gives the HTML (HyperText Markup Language) of the M490W module. Why: `render` draws the rack from the state. */
   private receiverHtml(): string {
     const { stream, information: information } = this.tab, shared = !!stream;
     const up = sharedTabUplink(() => DAEMON);
@@ -188,12 +186,12 @@ export class BrowserView {
     const tip = shared ? `${information?.title ?? ''}${information?.origin ? ` · ${information.origin}` : ''}${information?.sampleRate ? ` · ${information.sampleRate / 1000} kHz` : ''}` : 'Nothing shared: SHARE picks a tab or window';
     return `<section class="wbs-mod bw-mod bw-rx" data-bw="rx" aria-label="M490W Web Browser Receiver" title="M490W: the browser's own audio (a shared tab or window) into the Tap as wbs-flow-browser-tab">
       <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>M490W</span></div>
-      <div class="wbs-mod-grp" data-title="SHARED" title="${escapeHtml(tip)}">${two(title, shared ? 'yellow' : 'red')}${dotName(where, SCREEN_COLUMNS, '', shared ? 'green' : 'red')}</div>
+      <div class="wbs-mod-grp" data-title="SHARED" title="${escapeMarkup(tip)}">${two(title, shared ? 'yellow' : 'red')}${dotName(where, SCREEN_COLUMNS, '', shared ? 'green' : 'red')}</div>
       <div class="wbs-mod-grp bw-vu" data-bw-vu="tab" title="The shared tab's level as this page sends it (−18 dBFS = 0 VU)">${squareVuSvg(undefined, 'crop')}</div>
       <div class="wbs-mod-grp bw-grow bw-main"><div class="wbs-keys bw-keys1">
-        <button type="button" class="wbs-key${shared ? ' active' : ''}" data-bw-share aria-pressed="${shared}" title="${escapeHtml(shared ? 'Sharing: press to stop' : 'Share a tab or window (its audio): the browser asks which')}">${shared ? 'STOP' : 'SHARE'}</button>
+        <button type="button" class="wbs-key${shared ? ' active' : ''}" data-bw-share aria-pressed="${shared}" title="${escapeMarkup(shared ? 'Sharing: press to stop' : 'Share a tab or window (its audio): the browser asks which')}">${shared ? 'STOP' : 'SHARE'}</button>
       </div></div>
-      <div class="wbs-mod-grp" data-title="TAP"><div class="bw-row" title="${escapeHtml(tap.title)}"><i class="bw-lamp${tap.lamp}"></i>${dotName(tap.text, SCREEN_COLUMNS, '', tap.colour)}</div></div>
+      <div class="wbs-mod-grp" data-title="TAP"><div class="bw-row" title="${escapeMarkup(tap.title)}"><i class="bw-lamp${tap.lamp}"></i>${dotName(tap.text, SCREEN_COLUMNS, '', tap.colour)}</div></div>
       <div class="wbs-mod-does">BROWSER / RECEIVER</div>
     </section>`;
   }
@@ -206,15 +204,15 @@ export class BrowserView {
     const state = microphone.error ? { lamp: ' bad', text: microphone.error, colour: 'red' as const, title: microphone.error } : microphone.on ? tap : { lamp: '', text: 'MIC OFF', colour: 'red' as const, title: 'Nothing is sent until MIC ON' };
     return `<div class="bw-col" data-bw-col="mic">
       <div class="wbs-mod-grp" data-title="MIC">
-        <span class="bw-screen" data-bw-mic-dev role="button" tabindex="0" title="${escapeHtml(`${deviceName}: click to pick the input`)}">${two(deviceName, microphone.on ? 'green' : 'red')}</span>
+        <span class="bw-screen" data-bw-mic-dev role="button" tabindex="0" title="${escapeMarkup(`${deviceName}: click to pick the input`)}">${two(deviceName, microphone.on ? 'green' : 'red')}</span>
       </div>
       <div class="wbs-mod-grp bw-grow"><div class="wbs-keys bw-keys3">${PROCESSING_KEYS.map(([key, label, what]) =>
-        `<button type="button" class="wbs-key${saved[key] ? ' active' : ''}" data-bw-proc="${key}" aria-pressed="${saved[key]}" title="${escapeHtml(`${what}: ${saved[key] ? 'in' : 'out (the microphone as it is)'}`)}">${label}</button>`).join('')}</div></div>
+        `<button type="button" class="wbs-key${saved[key] ? ' active' : ''}" data-bw-proc="${key}" aria-pressed="${saved[key]}" title="${escapeMarkup(`${what}: ${saved[key] ? 'in' : 'out (the microphone as it is)'}`)}">${label}</button>`).join('')}</div></div>
       <div class="wbs-mod-grp bw-vu" data-bw-vu="mic" title="The microphone's level as this page sends it (−18 dBFS = 0 VU)">${squareVuSvg(undefined, 'crop')}</div>
       <div class="wbs-mod-grp bw-grow bw-main"><div class="wbs-keys bw-keys1">
-        <button type="button" class="wbs-key${microphone.on ? ' active' : ''}" data-bw-mic aria-pressed="${microphone.on}" title="${escapeHtml(microphone.on ? 'The microphone is on and sent: press to stop' : 'Turn the microphone on (the browser asks for it now) and send it to the Tap as wbs-flow-browser-mic')}">MIC ON</button>
+        <button type="button" class="wbs-key${microphone.on ? ' active' : ''}" data-bw-mic aria-pressed="${microphone.on}" title="${escapeMarkup(microphone.on ? 'The microphone is on and sent: press to stop' : 'Turn the microphone on (the browser asks for it now) and send it to the Tap as wbs-flow-browser-mic')}">MIC ON</button>
       </div></div>
-      <div class="wbs-mod-grp" data-title="TAP"><div class="bw-row" title="${escapeHtml(state.title)}"><i class="bw-lamp${state.lamp}"></i>${dotName(state.text, SCREEN_COLUMNS, '', state.colour)}</div></div>
+      <div class="wbs-mod-grp" data-title="TAP"><div class="bw-row" title="${escapeMarkup(state.title)}"><i class="bw-lamp${state.lamp}"></i>${dotName(state.text, SCREEN_COLUMNS, '', state.colour)}</div></div>
     </div>`;
   }
 
@@ -234,10 +232,10 @@ export class BrowserView {
           title: `${saved.flow}: ${monitor.hello.channels} ch at ${(monitor.hello.rate ?? 0) / 1000} kHz; buffer ${monitor.jitterBuffer.milliseconds} ms, ran dry ${monitor.jitterBuffer.under}×, ${monitor.jitterBuffer.drop} frames dropped` };
     return `<div class="bw-col" data-bw-col="hp">
       <div class="wbs-mod-grp" data-title="HEADPHONE">
-        <span class="bw-screen" data-bw-src role="button" tabindex="0" title="${escapeHtml(`${label} (${saved.flow}): click to pick the flow to hear`)}">${two(sourceName, playing ? 'green' : 'red')}</span>
+        <span class="bw-screen" data-bw-src role="button" tabindex="0" title="${escapeMarkup(`${label} (${saved.flow}): click to pick the flow to hear`)}">${two(sourceName, playing ? 'green' : 'red')}</span>
       </div>
       <div class="wbs-mod-grp" data-title="OUTPUT">
-        <span class="bw-screen${monitor.canPickOutput ? '' : ' bw-fixed'}" data-bw-out role="button" tabindex="0" title="${escapeHtml(monitor.canPickOutput ? `${out}: click to pick this computer's output` : 'This browser plays on its default output only')}">${dotName(out, SCREEN_COLUMNS, '', 'red')}</span>
+        <span class="bw-screen${monitor.canPickOutput ? '' : ' bw-fixed'}" data-bw-out role="button" tabindex="0" title="${escapeMarkup(monitor.canPickOutput ? `${out}: click to pick this computer's output` : 'This browser plays on its default output only')}">${dotName(out, SCREEN_COLUMNS, '', 'red')}</span>
       </div>
       <div class="wbs-mod-grp bw-vu" data-bw-vu="hp" title="What is heard, after LEVEL and MUTE (−18 dBFS = 0 VU)">${squareVuSvg(undefined, 'crop')}</div>
       <div class="wbs-mod-grp bw-level">
@@ -245,10 +243,10 @@ export class BrowserView {
         <span class="bw-level-val" data-bw-level-val>\u0001LVDOT</span>
       </div>
       <div class="wbs-mod-grp bw-grow"><div class="wbs-keys bw-keys2">
-        <button type="button" class="wbs-key${monitor.on ? ' active' : ''}" data-bw-listen aria-pressed="${monitor.on}" title="${escapeHtml(monitor.on ? 'Listening: press to stop' : `Play ${saved.flow} on this computer`)}">LISTEN</button>
+        <button type="button" class="wbs-key${monitor.on ? ' active' : ''}" data-bw-listen aria-pressed="${monitor.on}" title="${escapeMarkup(monitor.on ? 'Listening: press to stop' : `Play ${saved.flow} on this computer`)}">LISTEN</button>
         <button type="button" class="wbs-key${saved.mute ? ' active' : ''}" data-bw-mute aria-pressed="${saved.mute}" title="${saved.mute ? 'Muted: press to hear' : 'Mute the headphones (the source keeps coming)'}">MUTE</button>
       </div></div>
-      <div class="wbs-mod-grp" data-title="LINK"><div class="bw-row" title="${escapeHtml(state.title)}"><i class="bw-lamp${state.lamp}"></i>${dotName(state.text, SCREEN_COLUMNS, '', state.colour)}</div></div>
+      <div class="wbs-mod-grp" data-title="LINK"><div class="bw-row" title="${escapeMarkup(state.title)}"><i class="bw-lamp${state.lamp}"></i>${dotName(state.text, SCREEN_COLUMNS, '', state.colour)}</div></div>
     </div>`;
   }
 
