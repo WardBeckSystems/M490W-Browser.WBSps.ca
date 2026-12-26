@@ -35,3 +35,11 @@ Audio plays and goes out. Do these steps yourself. Never do them from a headless
    hears the other, and the far end does not hear itself.
 
 Last test by hand: none recorded in the git log.
+
+## Test this repository alone
+
+A clone of this repository is enough: the shared crates come from git. On Linux, first install `libasound2-dev libudev-dev pkg-config`.
+
+```sh
+cargo test --locked --manifest-path rust/Cargo.toml
+```
