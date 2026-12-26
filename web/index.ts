@@ -93,7 +93,7 @@ const levelText = (decibels: number) => (decibels <= LEVEL_MINIMUM ? 'OFF' : `${
  * M490Q, the guide of the rack: the free module beside the M470W tells how to use the others (user, 2026-12-19: "space
  * this out with a free module with a guide"; the keys had grown "impossibly huge" to fill the rack).
  */
-const GUIDE = `<section class="wbs-mod bw-mod bw-guide" data-bw="guide" data-rack-units="2" style="--rack-units:2" aria-label="M490Q Browser Guide" title="M490Q: how to use the BROWSER rack">
+const GUIDE = `<section class="wbs-mod bw-mod bw-guide" data-bw="guide" data-rack-units="2" style="--rack-units:2" aria-label="M490Q Browser Guide" title="M490Q: how to use the BROWSER bucket">
   <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>M490Q</span></div>
   <div class="bw-guide-body">
     <b>SEND A TAB</b><ol><li>M490W: <i>SHARE</i>, pick a tab or window, tick its audio.</li><li>It goes to the TAP as <code>wbs-flow-browser-tab</code>.</li><li><i>STOP</i> ends the share.</li></ol>
