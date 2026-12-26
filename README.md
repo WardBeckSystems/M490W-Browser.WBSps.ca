@@ -8,12 +8,14 @@
 | **M490Q Browser Guide** | HOW TO USE THE BROWSER RACK | [#browser](https://xtm.wbsps.ca/#browser) | new module | [web/index.ts](https://github.com/WardBeckSystems/M490W-Browser.WBSps.ca/blob/main/web/index.ts) |
 <!-- /made:top -->
 
-Two modules join this web browser to the Ward-Beck Audio Tap. A third module, the M490Q guide, tells how to use them.
+Three modules join this web browser to the Ward-Beck Audio Tap. A fourth, the M490Q guide, tells how to use them.
 The browser installs nothing but the page.
 
 - **M490W Web Browser Receiver** (one wide): the audio of a browser tab or window, into the Tap.
 - **M470W Web Browser Microphone and Headphone Monitor** (two wide): this computer's microphone into the Tap, and any
   flow of the Tap on this computer's headphones.
+- **M490J Web Browser Meeting Bridge** (two wide): a Jitsi room with a flow for each participant
+  ([docs/CONFERENCING.md](docs/CONFERENCING.md)).
 
 They are the **BROWSER** bucket, the first key of the XTM's **INPUTS** drop-up. This repo holds their faces (`web/`) and
 their Tap plugin (`rust/`, crate `wbs-browser`).

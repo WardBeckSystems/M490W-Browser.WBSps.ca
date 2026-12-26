@@ -38,10 +38,45 @@ AUX 1 mix too. Turn them off in the meeting's audio settings where it lets you, 
 No two-way session with a real service has been run and listened to yet. The steps come from the code: an AUX send at OFF
 is silent (tested in the faders crate), and the Tap makes `WBS AUX 1` from the first AUX bus.
 
+## A Jitsi meeting with a flow for each participant (M490J)
+
+M490J joins a [Jitsi Meet](https://jitsi.org/jitsi-meet/) room from this page, as the participant `XTM bridge`, with
+[lib-jitsi-meet](https://github.com/jitsi/lib-jitsi-meet) (`web/jitsi/vendor`, release v2291.0.0, Apache 2.0). Each
+participant's audio is its own flow in the Tap, `wbs-webrtc-jitsi-1` … `8`. It needs the Tap with `WEB RTC` (M775).
+
+1. **M490J**: click **SERVER** and type the server's address (`https://meet.example.org`), then **ROOM**.
+2. **XMPP** (Extensible Messaging and Presence Protocol) stays empty for a usual install: the domain is the server's
+   host name, the rooms are at `conference.` and the domain. A Docker install uses `meet.jitsi` and `muc.meet.jitsi`.
+3. **RETURN**: pick the flow that the meeting hears, a mix-minus: an AUX send with every meeting channel at OFF (the
+   steps above), or a matrix output with the meeting's inputs off. A meeting flow cannot be picked.
+4. **JOIN**. Each name turns green when the Tap receives that participant. **MUTE** 1 … 8 silences one flow.
+5. On the console, pick each `wbs-webrtc-jitsi-` flow on its own channel. Noise module, leveller and echo canceller go
+   in as inserts.
+
+A participant never gets their own voice back from the server, so one return serves all. The far end hears an echo only
+when a meeting channel reaches the return mix.
+
+### Limits
+
+- Sound only: no participant video.
+- 8 participants have a flow; more are counted on ROOM STATE and take a slot when one is free. A slot goes to whoever
+  is free next: after a participant leaves and joins again, their channel can be another one.
+- The page must stay open, and this computer carries each participant to the Tap (Opus, coded two times).
+- Rooms with a password, a lobby or a login (token) are not joined.
+- A server set to forward only the loudest speakers gives only those.
+
+### Tested
+
+`test/meeting-bridge-chrome.mjs`: Jitsi Meet `stable-10431` in containers, a dry-run Tap and headless Chrome on one
+computer. Two participants with their own tones: each flow held only its own tone, both heard the return and neither
+heard their own, MUTE silenced one flow, and leaving released the Tap's sessions. **Not tried** with people, over a
+network, or with a public server.
+
 ## One flow per participant: what each service allows
 
 The browser tab gives the mixed audio only, whatever the service. A flow per participant needs a program that joins the
-meeting with the service's own SDK (software development kit) or API (application programming interface). None is built.
+meeting with the service's own SDK (software development kit) or API (application programming interface). Only Jitsi is
+built (above).
 
 | Service | Separate audio per participant | Limits |
 |---|---|---|
@@ -57,5 +92,5 @@ Other services have not been surveyed.
 
 ## Not built
 
-A module for each session with participant keys, a flow per participant, a mix-minus for each participant, video, and
-the noise module and leveller as fixed parts of the way in (the inserts can be patched by hand).
+A flow per participant for the other services, a different mix-minus for each participant, video, and the noise module
+and leveller as fixed parts of the way in (the inserts can be patched by hand).

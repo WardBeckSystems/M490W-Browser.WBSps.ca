@@ -5,3 +5,7 @@ Licensed under the Apache License, Version 2.0 (see LICENSE, or http://www.apach
 
 Ward-Beck Systems and Ward-Beck are trademarks (Ward-Beck.com - Ward-Beck.ca). The license grants no permission to use
 these trade names or marks except as needed to describe the origin of the work (Apache License 2.0, section 6).
+
+web/jitsi/vendor/lib-jitsi-meet.min.js is lib-jitsi-meet v2291.0.0+d7542e79 (https://github.com/jitsi/lib-jitsi-meet),
+unchanged, under the Apache License, Version 2.0 (web/jitsi/vendor/LICENSE; the licences of what it holds:
+web/jitsi/vendor/lib-jitsi-meet.min.js.LICENSE.txt).

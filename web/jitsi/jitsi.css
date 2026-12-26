@@ -1,0 +1,5 @@
+/*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
+/* M490J MEETING BRIDGE (web/jitsi/index.ts): two wide, the eight participants in two columns. */
+.jitsi-cells { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-auto-rows: minmax(0, 1fr); gap: 4px 12px; }
+.jitsi-cell { min-height: 0; display: flex; flex-direction: column; justify-content: center; gap: 2px; }
+.jitsi-cell .wbs-key:disabled { opacity: 0.45; }

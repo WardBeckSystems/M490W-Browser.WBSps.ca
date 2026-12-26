@@ -44,6 +44,7 @@ import { browserMicrophone, type ProcessingKey } from './mic';
 import { headphoneMonitor as monitor, LEVEL_MINIMUM, LEVEL_MAXIMUM } from './monitor';
 import { shortFlowName, screenLines } from './screen-name';
 import { escapeMarkup } from '../../src/core/escape-markup';
+import { meetingModule } from './jitsi';
 
 /**
  * The part of the audio engine of the page (src/audio/audio-engine.ts) that this rack uses.
@@ -101,6 +102,7 @@ const GUIDE = `<section class="wbs-mod bw-mod bw-guide" data-bw="guide" data-rac
     <b>TALK</b><ol><li>M470W MIC: pick the microphone; ECHO, NOISE, AGC as you like.</li><li><i>MIC ON</i>: the browser asks once.</li></ol>
     <b>LISTEN</b><ol><li>HEADPHONE: pick a flow, the OUTPUT and the level.</li><li><i>LISTEN</i>; <i>MUTE</i> to stop.</li></ol>
     <b>MEETING, BOTH WAYS</b><ol><li>M490W: <i>SHARE</i> the meeting's tab and its audio; put it on a console channel.</li><li>AUX 1: up on each channel the far end hears, OFF on the meeting's.</li><li>In the meeting, the microphone is <code>WBS AUX 1</code> (Linux TAP). Wear headphones.</li></ol>
+    <b>JITSI, EACH PARTICIPANT ALONE</b><ol><li>M490J: SERVER, ROOM, RETURN (a mix-minus), then <i>JOIN</i>.</li><li>Each participant is a flow <code>wbs-webrtc-jitsi-1</code> … <code>8</code>.</li></ol>
     <p>TAP lamp green: the TAP has it.</p>
   </div>
   <div class="wbs-mod-does">GUIDE</div>
@@ -260,6 +262,7 @@ export class BrowserView {
     if (this.holding || document.querySelector('.dm-menu, .dm-kbd')) return;
     // LEVEL is not part of the shape. A turn moves only the knob (knob()).
     const html = `<div class="wbs-bay bw-bay">${this.receiverHtml()}
+      ${meetingModule.html()}
       <section class="wbs-mod bw-mod bw-mh" data-bw="mh" data-rack-units="2" style="--rack-units:2" aria-label="M470W Web Browser Microphone and Headphone Monitor" title="M470W: this browser's microphone into the Tap (wbs-flow-browser-mic), and any flow of the Tap on this computer's headphones">
         <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>M470W</span></div>
         <div class="bw-cols">${this.microphoneHtml()}${this.headphoneHtml()}</div>
@@ -298,6 +301,7 @@ export class BrowserView {
   /** Does the action of a click or a key push on a control. Why: one listener on the rack serves all controls. */
   private click(event: Event): void {
     const target = event.target as HTMLElement;
+    if (meetingModule.click(target, DAEMON, () => this.render())) return;
     if (target.closest('[data-bw-share]')) { this.share(); return; }
     if (target.closest('[data-bw-mic]')) { void browserMicrophone.set(!browserMicrophone.on); return; }
     const processingKey = target.closest<HTMLElement>('[data-bw-proc]');

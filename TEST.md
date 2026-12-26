@@ -43,3 +43,10 @@ A clone of this repository is enough: the shared crates come from git. On Linux,
 ```sh
 cargo test --locked --manifest-path rust/Cargo.toml
 ```
+
+## M490J meeting bridge (XTM#279)
+
+With a Jitsi Meet server running (for one computer: [docker-jitsi-meet](https://github.com/jitsi/docker-jitsi-meet)):
+`node test/meeting-bridge-chrome.mjs --tap-bin <Tap>/target/debug/ward-beck-audio-tap --rolldown <XTM>/node_modules/.bin/rolldown --server http://localhost:8000 --domain meet.jitsi --room-domain muc.meet.jitsi`
+
+By hand (not done): a meeting with a person on a second computer; each on their own channel; no echo at the far end.

@@ -38,6 +38,24 @@
       ]
     },
     {
+      "model": "M490J",
+      "name": "Web Browser Meeting Bridge",
+      "foot": "MEETING BRIDGE",
+      "does": "A JITSI ROOM WITH A FLOW FOR EACH PARTICIPANT",
+      "view": "browser",
+      "archive": null,
+      "from": null,
+      "core": { "repo": "WardBeckSystems/M490W-Browser.WBSps.ca", "path": "web/jitsi/meeting.ts", "crate": null },
+      "engine": null,
+      "io": { "in": "audio", "out": "audio" },
+      "guide": [
+        "SET the SERVER and the ROOM.",
+        "PICK at RETURN the mix the meeting hears.",
+        "PUSH JOIN.",
+        "WATCH each name turn green."
+      ]
+    },
+    {
       "model": "M490Q",
       "name": "Browser Guide",
       "foot": "GUIDE",
