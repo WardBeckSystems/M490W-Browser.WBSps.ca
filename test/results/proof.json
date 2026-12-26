@@ -6,85 +6,86 @@
    "unit": "api",
    "status": "skipped",
    "why": "--no-api",
-   "date": "2026-12-26T13:34:01Z",
-   "fingerprint": "eac743a15fd2ec5899d8e603e18aff8220e7e2a313adeb6de4f4d9142ff3921d",
-   "shellCommit": "ec40e7198b19f5bf802d6b33c4d6a165d9fa4ced",
-   "moduleCommit": "4bedbef713d74d080923528215311197baf3cdad",
+   "date": "2026-12-26T18:18:50Z",
+   "fingerprint": "87a8d601039f7dd00d6a96e908c38527be3254d97c0f4fed76d61f8364f1b10f",
+   "shellCommit": "e5939b927be67392c8cd1bfc35970b674c0579ad",
+   "moduleCommit": "739017140c38797017ef4c8339e8da00f1758b67",
    "tools": {
     "node": "24.11",
     "chrome": "159",
     "vite": "8.3.8"
    },
-   "dependencies": "7ac1e790fc5c"
+   "dependencies": "a6c0ea819937"
   },
   "checks": {
    "format": 1,
    "unit": "checks",
    "status": "skipped",
    "why": "none listed",
-   "date": "2026-12-26T13:34:01Z",
-   "fingerprint": "eac743a15fd2ec5899d8e603e18aff8220e7e2a313adeb6de4f4d9142ff3921d",
-   "shellCommit": "ec40e7198b19f5bf802d6b33c4d6a165d9fa4ced",
-   "moduleCommit": "4bedbef713d74d080923528215311197baf3cdad",
+   "date": "2026-12-26T18:18:50Z",
+   "fingerprint": "87a8d601039f7dd00d6a96e908c38527be3254d97c0f4fed76d61f8364f1b10f",
+   "shellCommit": "e5939b927be67392c8cd1bfc35970b674c0579ad",
+   "moduleCommit": "739017140c38797017ef4c8339e8da00f1758b67",
    "tools": {
     "node": "24.11",
     "chrome": "159",
     "vite": "8.3.8"
    },
-   "dependencies": "7ac1e790fc5c"
+   "dependencies": "a6c0ea819937"
   },
   "golden": {
    "format": 1,
    "unit": "golden",
    "status": "skipped",
    "why": "no view snapshot (\"golden\": false)",
-   "date": "2026-12-26T13:34:01Z",
-   "fingerprint": "eac743a15fd2ec5899d8e603e18aff8220e7e2a313adeb6de4f4d9142ff3921d",
-   "shellCommit": "ec40e7198b19f5bf802d6b33c4d6a165d9fa4ced",
-   "moduleCommit": "4bedbef713d74d080923528215311197baf3cdad",
+   "date": "2026-12-26T18:18:50Z",
+   "fingerprint": "87a8d601039f7dd00d6a96e908c38527be3254d97c0f4fed76d61f8364f1b10f",
+   "shellCommit": "e5939b927be67392c8cd1bfc35970b674c0579ad",
+   "moduleCommit": "739017140c38797017ef4c8339e8da00f1758b67",
    "tools": {
     "node": "24.11",
     "chrome": "159",
     "vite": "8.3.8"
    },
-   "dependencies": "7ac1e790fc5c"
+   "dependencies": "a6c0ea819937"
   },
   "links": {
    "format": 1,
    "unit": "links",
    "status": "pass",
    "why": "5 pages, 41 links, external skipped",
-   "date": "2026-12-26T13:49:48Z",
-   "fingerprint": "eac743a15fd2ec5899d8e603e18aff8220e7e2a313adeb6de4f4d9142ff3921d",
-   "shellCommit": "57c56add232608aaced68e6e2b6c40400d767cdc",
-   "moduleCommit": "7f9ec12cc740193268e2f220293a4b80ff5e9aec",
+   "date": "2026-12-26T18:18:50Z",
+   "fingerprint": "87a8d601039f7dd00d6a96e908c38527be3254d97c0f4fed76d61f8364f1b10f",
+   "shellCommit": "e5939b927be67392c8cd1bfc35970b674c0579ad",
+   "moduleCommit": "739017140c38797017ef4c8339e8da00f1758b67",
    "tools": {
     "node": "24.11",
     "chrome": "159",
     "vite": "8.3.8"
    },
-   "dependencies": "7ac1e790fc5c"
+   "dependencies": "a6c0ea819937"
   },
   "rust": {
    "format": 1,
    "unit": "rust",
    "status": "skipped",
    "why": "--no-rust",
-   "date": "2026-12-26T13:34:01Z",
-   "fingerprint": "eac743a15fd2ec5899d8e603e18aff8220e7e2a313adeb6de4f4d9142ff3921d",
-   "shellCommit": "ec40e7198b19f5bf802d6b33c4d6a165d9fa4ced",
-   "moduleCommit": "4bedbef713d74d080923528215311197baf3cdad",
+   "date": "2026-12-26T18:18:50Z",
+   "fingerprint": "87a8d601039f7dd00d6a96e908c38527be3254d97c0f4fed76d61f8364f1b10f",
+   "shellCommit": "e5939b927be67392c8cd1bfc35970b674c0579ad",
+   "moduleCommit": "739017140c38797017ef4c8339e8da00f1758b67",
    "tools": {
     "node": "24.11",
     "chrome": "159",
     "vite": "8.3.8"
    },
-   "dependencies": "7ac1e790fc5c"
+   "dependencies": "a6c0ea819937"
   }
  },
  "sets": {
-  "7ac1e790fc5c": [
+  "a6c0ea819937": [
    "Browser.WBSps.ca/.github/workflows/links.yml",
+   "Browser.WBSps.ca/.github/workflows/test.yml",
    "Browser.WBSps.ca/.gitignore",
    "Browser.WBSps.ca/LICENSE",
    "Browser.WBSps.ca/NOTICE",
@@ -99,6 +100,8 @@
    "Browser.WBSps.ca/midi/profile.json",
    "Browser.WBSps.ca/module-interface.json",
    "Browser.WBSps.ca/module.json",
+   "Browser.WBSps.ca/rust-toolchain.toml",
+   "Browser.WBSps.ca/rust/Cargo.lock",
    "Browser.WBSps.ca/rust/Cargo.toml",
    "Browser.WBSps.ca/rust/build.rs",
    "Browser.WBSps.ca/rust/examples/use_it.rs",
