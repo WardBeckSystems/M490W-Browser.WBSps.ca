@@ -91,7 +91,7 @@ impl Plugin for BrowserPlugin {
 /// The application, as it declares itself (wbs_plugin::shape): its name, model, domain and the MXL (Media eXchange Layer) flows it makes.
 ///
 /// Why: the SDP (Session Description Protocol) and the NMOS senders tag each flow with its app, its domain and the domain's shape.
-pub static APP: wbs_plugin::shape::App = wbs_plugin::shape::App { name: "BROWSER", model: "M490W", domain: wbs_plugin::shape::Domain::Inputs, flows: &["wbs-flow-browser-"] };
+pub static APP: wbs_plugin::shape::App = wbs_plugin::shape::App { name: "BROWSER", model: "M490W", domain: wbs_plugin::shape::Domain::Inputs, flows: &["wbs-flow-browser-", "wbs-flow-carousel-"] };
 
 /// Connects BROWSER to the host: it registers the plugin and the signal path of its flows.
 ///
@@ -120,7 +120,7 @@ mod tests {
     fn devices_are_the_ingests_and_the_monitor() {
         let devices = super::BrowserPlugin.devices();
         let ids: Vec<&str> = devices.iter().map(|device| device.id.as_str()).collect();
-        assert_eq!(ids, ["browser-tab", "browser-mic", "headphone-monitor"]);
+        assert_eq!(ids, ["browser-tab", "browser-mic", "carousel-1", "carousel-2", "carousel-3", "carousel-4", "headphone-monitor"]);
         assert_eq!(devices[1].writes, ["wbs-flow-browser-mic"]);
     }
 

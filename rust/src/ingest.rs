@@ -68,11 +68,19 @@ pub struct IngestSpecification {
 }
 
 /// Each ingest, in the order of the BROWSER rack. Why: the devices list keeps this order.
-pub const INGESTS: [IngestSpecification; 2] = [
+pub const INGESTS: [IngestSpecification; 6] = [
     IngestSpecification { name: "browser-tab", flow: "wbs-flow-browser-tab", label: "BROWSER TAB", channels: 2,
            what: "the XTM page's shared tab or window (getDisplayMedia), sent by the page" },
     IngestSpecification { name: "browser-mic", flow: "wbs-flow-browser-mic", label: "BROWSER MIC", channels: 1,
            what: "the XTM page's microphone (getUserMedia, sent only while MIC ON is pressed)" },
+    IngestSpecification { name: "carousel-1", flow: "wbs-flow-carousel-1", label: "CAROUSEL 1", channels: 2,
+           what: "M749 carousel 1 of the XTM page, sent by the page while the carousel plays" },
+    IngestSpecification { name: "carousel-2", flow: "wbs-flow-carousel-2", label: "CAROUSEL 2", channels: 2,
+           what: "M749 carousel 2 of the XTM page, sent by the page while the carousel plays" },
+    IngestSpecification { name: "carousel-3", flow: "wbs-flow-carousel-3", label: "CAROUSEL 3", channels: 2,
+           what: "M749 carousel 3 of the XTM page, sent by the page while the carousel plays" },
+    IngestSpecification { name: "carousel-4", flow: "wbs-flow-carousel-4", label: "CAROUSEL 4", channels: 2,
+           what: "M749 carousel 4 of the XTM page, sent by the page while the carousel plays" },
 ];
 
 /// Gives the index and the specification of the ingest named `name`. Why: each route finds its ingest by name.
@@ -264,7 +272,7 @@ mod tests {
     }
 
     #[test]
-    fn the_two_ingests() {
+    fn the_ingests() {
         assert_eq!(specification("browser-tab").unwrap().1.flow, "wbs-flow-browser-tab", "the tab's flow kept (tab-uplink.ts, kit.ts TAB_FLOW)");
         assert_eq!(specification("browser-mic").unwrap().1.flow, "wbs-flow-browser-mic");
         assert_eq!(specification("browser-mic").unwrap().1.channels, 1);
