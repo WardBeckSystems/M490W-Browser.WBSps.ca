@@ -103,6 +103,11 @@ The router's CH 2 is the same tab: the page has one share.
 
 This browser keeps your picks. It never keeps MIC ON or LISTEN: after a reload nothing is sent or played until you push.
 
+## A remote meeting, both ways
+
+The M490W brings the meeting in; an AUX (auxiliary) send of the console goes back as its microphone. The steps, and what
+each meeting service allows: [docs/CONFERENCING.md](docs/CONFERENCING.md).
+
 ## Ins and outs
 
 <!-- made:io -->

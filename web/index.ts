@@ -95,13 +95,14 @@ const levelText = (decibels: number) => (decibels <= LEVEL_MINIMUM ? 'OFF' : `${
  * M490Q, the guide of the rack: the free module beside the M470W tells how to use the others (user, 2026-12-19: "space
  * this out with a free module with a guide"; the keys had grown "impossibly huge" to fill the rack).
  */
-const GUIDE = `<section class="wbs-mod bw-mod bw-guide" data-bw="guide" aria-label="M490Q Browser Guide" title="M490Q: how to use the BROWSER rack">
+const GUIDE = `<section class="wbs-mod bw-mod bw-guide" data-bw="guide" data-rack-units="2" style="--rack-units:2" aria-label="M490Q Browser Guide" title="M490Q: how to use the BROWSER rack">
   <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>M490Q</span></div>
   <div class="bw-guide-body">
     <b>SEND A TAB</b><ol><li>M490W: <i>SHARE</i>, pick a tab or window, tick its audio.</li><li>It goes to the TAP as <code>wbs-flow-browser-tab</code>.</li><li><i>STOP</i> ends the share.</li></ol>
     <b>SEND THIS COMPUTER</b><ol><li>M490Y: pick <i>OS AUDIO BRIDGE</i> or <i>SCREEN AUDIO</i>.</li><li><i>BRIDGE</i> sends it.</li></ol>
     <b>TALK</b><ol><li>M470W MIC: pick the microphone; ECHO, NOISE, AGC as you like.</li><li><i>MIC ON</i>: the browser asks once.</li></ol>
     <b>LISTEN</b><ol><li>HEADPHONE: pick a flow, the OUTPUT and the level.</li><li><i>LISTEN</i>; <i>MUTE</i> to stop.</li></ol>
+    <b>MEETING, BOTH WAYS</b><ol><li>M490W: <i>SHARE</i> the meeting's tab and its audio; put it on a console channel.</li><li>AUX 1: up on each channel the far end hears, OFF on the meeting's.</li><li>In the meeting, the microphone is <code>WBS AUX 1</code> (Linux TAP). Wear headphones.</li></ol>
     <p>TAP lamp green: the TAP has it.</p>
   </div>
   <div class="wbs-mod-does">GUIDE</div>

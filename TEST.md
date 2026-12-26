@@ -27,5 +27,7 @@ Audio plays and goes out. Do these steps yourself. Never do them from a headless
 3. Deny the microphone: `NOT ALLOWED`, nothing sent.
 4. HEADPHONE: SOURCE the master, **LISTEN**: the master plays here, LINK green with the buffer in ms. LEVEL turns it, MUTE silences it (the VU drops), OUTPUT moves it to another output (where the browser can).
 5. Stop the Tap while listening: LINK `NO TAP`; start it: it plays again within 2 s.
+6. A meeting, both ways ([docs/CONFERENCING.md](docs/CONFERENCING.md)): with a second person on the far end, each side
+   hears the other, and the far end does not hear itself.
 
 Last test by hand: none recorded in the git log.
