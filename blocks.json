@@ -1,0 +1,249 @@
+{
+ "format": 1,
+ "devices": [
+  {
+   "device": "M490W",
+   "title": "Web Browser Receiver",
+   "plugin": "browser",
+   "source": [
+    "rust/src/ingest.rs",
+    "rust/src/egress.rs",
+    "rust/src/plugin.rs",
+    "web/mic.ts",
+    "web/monitor.ts",
+    "web/index.ts",
+    "module.json"
+   ],
+   "blocks": [
+    {
+     "id": "share",
+     "label": "SHARED TAB",
+     "role": "input",
+     "does": "the tab or window picked with getDisplayMedia, sent by the XTM page"
+    },
+    {
+     "id": "resample",
+     "label": "RESAMPLE 48K",
+     "role": "processor",
+     "does": "AudioContext at 48 kHz; linear interpolation in the page only when the browser refuses that rate (XTM shell tab-uplink.ts)"
+    },
+    {
+     "id": "chunk",
+     "label": "UPLINK CHUNK",
+     "role": "processor",
+     "does": "page worklet collects Float32 frames in chunks of 1920; at most 9600 frames wait; sent over a WebSocket, else POST (XTM shell tab-uplink.ts)"
+    },
+    {
+     "id": "decode",
+     "label": "DECODE",
+     "role": "processor",
+     "does": "little-endian Float32 frames, at most one second a message; a sample that is not finite becomes 0"
+    },
+    {
+     "id": "queue",
+     "label": "JITTER QUEUE",
+     "role": "delay",
+     "does": "starts at 3840 frames (80 ms); over 9600 frames (200 ms) is cut back to 3840; silence again after an underrun"
+    },
+    {
+     "id": "peak",
+     "label": "PEAK HOLD",
+     "role": "meter",
+     "does": "peak of each channel on arrival, falling 20 dB a second"
+    },
+    {
+     "id": "writer",
+     "label": "MXL WRITER",
+     "role": "processor",
+     "does": "every 2 ms writes the frames due by TAI (International Atomic Time) at 48 kHz"
+    },
+    {
+     "id": "flow",
+     "label": "BROWSER TAB FLOW",
+     "role": "output",
+     "does": "wbs-flow-browser-tab, 2 channels; the same ingest code writes the four carousel flows"
+    }
+   ],
+   "connections": [
+    [
+     "share",
+     "resample"
+    ],
+    [
+     "resample",
+     "chunk"
+    ],
+    [
+     "chunk",
+     "decode"
+    ],
+    [
+     "decode",
+     "queue"
+    ],
+    [
+     "queue",
+     "writer"
+    ],
+    [
+     "writer",
+     "flow"
+    ],
+    [
+     "decode",
+     "peak"
+    ]
+   ]
+  },
+  {
+   "device": "M470W",
+   "title": "Web Browser Microphone and Headphone Monitor",
+   "plugin": "browser",
+   "source": [
+    "rust/src/ingest.rs",
+    "rust/src/egress.rs",
+    "rust/src/plugin.rs",
+    "web/mic.ts",
+    "web/monitor.ts",
+    "web/index.ts",
+    "module.json"
+   ],
+   "blocks": [
+    {
+     "id": "mic",
+     "label": "MICROPHONE",
+     "role": "input",
+     "does": "getUserMedia, mono, 48 kHz asked; sent only while MIC ON"
+    },
+    {
+     "id": "processing",
+     "label": "ECHO NOISE AGC",
+     "role": "dynamics",
+     "does": "the browser's own echo cancelling, noise suppression and automatic gain control (AGC), each off by default"
+    },
+    {
+     "id": "resample",
+     "label": "RESAMPLE 48K",
+     "role": "processor",
+     "does": "AudioContext at 48 kHz (linear interpolation when refused); two channels are averaged to one"
+    },
+    {
+     "id": "chunk",
+     "label": "UPLINK CHUNK",
+     "role": "processor",
+     "does": "page worklet collects Float32 frames in chunks of 1920; at most 9600 frames wait; sent over a WebSocket, else POST (XTM shell tab-uplink.ts)"
+    },
+    {
+     "id": "decode",
+     "label": "DECODE",
+     "role": "processor",
+     "does": "little-endian Float32; a sample that is not finite becomes 0"
+    },
+    {
+     "id": "queue",
+     "label": "JITTER QUEUE",
+     "role": "delay",
+     "does": "starts at 80 ms; over 200 ms is cut back to 80 ms"
+    },
+    {
+     "id": "writer",
+     "label": "MXL WRITER",
+     "role": "processor",
+     "does": "every 2 ms, at 48 kHz on the TAI (International Atomic Time) clock"
+    },
+    {
+     "id": "micflow",
+     "label": "BROWSER MIC FLOW",
+     "role": "output",
+     "does": "wbs-flow-browser-mic, 1 channel"
+    },
+    {
+     "id": "source",
+     "label": "PICKED FLOW",
+     "role": "input",
+     "does": "any flow of the Tap; default wbs-flow-master-stereo"
+    },
+    {
+     "id": "reader",
+     "label": "FLOW READER",
+     "role": "processor",
+     "does": "40 ms chunks from the live edge; more than 200 ms behind skips forward; looks for a missing flow every second"
+    },
+    {
+     "id": "stereo",
+     "label": "STEREO PICK",
+     "role": "processor",
+     "does": "channels 1 and 2 as Float32; a mono flow goes to both sides"
+    },
+    {
+     "id": "buffer",
+     "label": "PLAY BUFFER",
+     "role": "delay",
+     "does": "page worklet: starts at 80 ms; over 300 ms is cut back to 80 ms"
+    },
+    {
+     "id": "level",
+     "label": "LEVEL MUTE",
+     "role": "gain",
+     "does": "-60 to +6 dB, default -12 dB, 15 ms time constant; -60 dB and MUTE are silence (XTM shell flow-player.ts)"
+    },
+    {
+     "id": "phones",
+     "label": "HEADPHONES",
+     "role": "output",
+     "does": "the picked audio output of this computer"
+    }
+   ],
+   "connections": [
+    [
+     "mic",
+     "processing"
+    ],
+    [
+     "processing",
+     "resample"
+    ],
+    [
+     "resample",
+     "chunk"
+    ],
+    [
+     "chunk",
+     "decode"
+    ],
+    [
+     "decode",
+     "queue"
+    ],
+    [
+     "queue",
+     "writer"
+    ],
+    [
+     "writer",
+     "micflow"
+    ],
+    [
+     "source",
+     "reader"
+    ],
+    [
+     "reader",
+     "stereo"
+    ],
+    [
+     "stereo",
+     "buffer"
+    ],
+    [
+     "buffer",
+     "level"
+    ],
+    [
+     "level",
+     "phones"
+    ]
+   ]
+  }
+ ]
+}

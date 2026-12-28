@@ -1,5 +1,65 @@
 # Browser · WBSps.ca
 
+<!-- made:blocks -->
+## Block diagrams
+
+Solid lines: audio or data. Dotted lines: side chain or control. What each block does: [BLOCKS.md](BLOCKS.md).
+
+### M490W Web Browser Receiver
+
+```mermaid
+flowchart LR
+    M490W__share(["SHARED TAB"])
+    M490W__resample["RESAMPLE 48K"]
+    M490W__chunk["UPLINK CHUNK"]
+    M490W__decode["DECODE"]
+    M490W__queue["JITTER QUEUE"]
+    M490W__peak>"PEAK HOLD"]
+    M490W__writer["MXL WRITER"]
+    M490W__flow(["BROWSER TAB FLOW"])
+    M490W__share --> M490W__resample
+    M490W__resample --> M490W__chunk
+    M490W__chunk --> M490W__decode
+    M490W__decode --> M490W__queue
+    M490W__queue --> M490W__writer
+    M490W__writer --> M490W__flow
+    M490W__decode --> M490W__peak
+```
+
+### M470W Web Browser Microphone and Headphone Monitor
+
+```mermaid
+flowchart LR
+    M470W__mic(["MICROPHONE"])
+    M470W__processing["ECHO NOISE AGC"]
+    M470W__resample["RESAMPLE 48K"]
+    M470W__chunk["UPLINK CHUNK"]
+    M470W__decode["DECODE"]
+    M470W__queue["JITTER QUEUE"]
+    M470W__writer["MXL WRITER"]
+    M470W__micflow(["BROWSER MIC FLOW"])
+    M470W__source(["PICKED FLOW"])
+    M470W__reader["FLOW READER"]
+    M470W__stereo["STEREO PICK"]
+    M470W__buffer["PLAY BUFFER"]
+    M470W__level[/"LEVEL MUTE"\]
+    M470W__phones(["HEADPHONES"])
+    M470W__mic --> M470W__processing
+    M470W__processing --> M470W__resample
+    M470W__resample --> M470W__chunk
+    M470W__chunk --> M470W__decode
+    M470W__decode --> M470W__queue
+    M470W__queue --> M470W__writer
+    M470W__writer --> M470W__micflow
+    M470W__source --> M470W__reader
+    M470W__reader --> M470W__stereo
+    M470W__stereo --> M470W__buffer
+    M470W__buffer --> M470W__level
+    M470W__level --> M470W__phones
+```
+
+<!-- /made:blocks -->
+
 <!-- made:top -->
 | Module | What it does | Live module | Archive document | Core code |
 |---|---|---|---|---|

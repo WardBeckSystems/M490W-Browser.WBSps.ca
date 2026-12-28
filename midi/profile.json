@@ -34,9 +34,241 @@
       "resources": [
         "ResourceList",
         "DeviceInfo",
-        "State"
+        "State",
+        "X-Blocks"
       ],
-      "parameters": []
+      "parameters": [],
+      "blocks": [
+        {
+          "name": "M490W/share",
+          "label": "SHARED TAB",
+          "role": "input",
+          "parameters": []
+        },
+        {
+          "name": "M490W/resample",
+          "label": "RESAMPLE 48K",
+          "role": "processor",
+          "parameters": []
+        },
+        {
+          "name": "M490W/chunk",
+          "label": "UPLINK CHUNK",
+          "role": "processor",
+          "parameters": []
+        },
+        {
+          "name": "M490W/decode",
+          "label": "DECODE",
+          "role": "processor",
+          "parameters": []
+        },
+        {
+          "name": "M490W/queue",
+          "label": "JITTER QUEUE",
+          "role": "delay",
+          "parameters": []
+        },
+        {
+          "name": "M490W/peak",
+          "label": "PEAK HOLD",
+          "role": "meter",
+          "parameters": []
+        },
+        {
+          "name": "M490W/writer",
+          "label": "MXL WRITER",
+          "role": "processor",
+          "parameters": []
+        },
+        {
+          "name": "M490W/flow",
+          "label": "BROWSER TAB FLOW",
+          "role": "output",
+          "parameters": []
+        },
+        {
+          "name": "M470W/mic",
+          "label": "MICROPHONE",
+          "role": "input",
+          "parameters": []
+        },
+        {
+          "name": "M470W/processing",
+          "label": "ECHO NOISE AGC",
+          "role": "dynamics",
+          "parameters": []
+        },
+        {
+          "name": "M470W/resample",
+          "label": "RESAMPLE 48K",
+          "role": "processor",
+          "parameters": []
+        },
+        {
+          "name": "M470W/chunk",
+          "label": "UPLINK CHUNK",
+          "role": "processor",
+          "parameters": []
+        },
+        {
+          "name": "M470W/decode",
+          "label": "DECODE",
+          "role": "processor",
+          "parameters": []
+        },
+        {
+          "name": "M470W/queue",
+          "label": "JITTER QUEUE",
+          "role": "delay",
+          "parameters": []
+        },
+        {
+          "name": "M470W/writer",
+          "label": "MXL WRITER",
+          "role": "processor",
+          "parameters": []
+        },
+        {
+          "name": "M470W/micflow",
+          "label": "BROWSER MIC FLOW",
+          "role": "output",
+          "parameters": []
+        },
+        {
+          "name": "M470W/source",
+          "label": "PICKED FLOW",
+          "role": "input",
+          "parameters": []
+        },
+        {
+          "name": "M470W/reader",
+          "label": "FLOW READER",
+          "role": "processor",
+          "parameters": []
+        },
+        {
+          "name": "M470W/stereo",
+          "label": "STEREO PICK",
+          "role": "processor",
+          "parameters": []
+        },
+        {
+          "name": "M470W/buffer",
+          "label": "PLAY BUFFER",
+          "role": "delay",
+          "parameters": []
+        },
+        {
+          "name": "M470W/level",
+          "label": "LEVEL MUTE",
+          "role": "gain",
+          "parameters": []
+        },
+        {
+          "name": "M470W/phones",
+          "label": "HEADPHONES",
+          "role": "output",
+          "parameters": []
+        }
+      ],
+      "connections": [
+        {
+          "source": "M490W/share",
+          "destination": "M490W/resample",
+          "control": false
+        },
+        {
+          "source": "M490W/resample",
+          "destination": "M490W/chunk",
+          "control": false
+        },
+        {
+          "source": "M490W/chunk",
+          "destination": "M490W/decode",
+          "control": false
+        },
+        {
+          "source": "M490W/decode",
+          "destination": "M490W/queue",
+          "control": false
+        },
+        {
+          "source": "M490W/queue",
+          "destination": "M490W/writer",
+          "control": false
+        },
+        {
+          "source": "M490W/writer",
+          "destination": "M490W/flow",
+          "control": false
+        },
+        {
+          "source": "M490W/decode",
+          "destination": "M490W/peak",
+          "control": false
+        },
+        {
+          "source": "M470W/mic",
+          "destination": "M470W/processing",
+          "control": false
+        },
+        {
+          "source": "M470W/processing",
+          "destination": "M470W/resample",
+          "control": false
+        },
+        {
+          "source": "M470W/resample",
+          "destination": "M470W/chunk",
+          "control": false
+        },
+        {
+          "source": "M470W/chunk",
+          "destination": "M470W/decode",
+          "control": false
+        },
+        {
+          "source": "M470W/decode",
+          "destination": "M470W/queue",
+          "control": false
+        },
+        {
+          "source": "M470W/queue",
+          "destination": "M470W/writer",
+          "control": false
+        },
+        {
+          "source": "M470W/writer",
+          "destination": "M470W/micflow",
+          "control": false
+        },
+        {
+          "source": "M470W/source",
+          "destination": "M470W/reader",
+          "control": false
+        },
+        {
+          "source": "M470W/reader",
+          "destination": "M470W/stereo",
+          "control": false
+        },
+        {
+          "source": "M470W/stereo",
+          "destination": "M470W/buffer",
+          "control": false
+        },
+        {
+          "source": "M470W/buffer",
+          "destination": "M470W/level",
+          "control": false
+        },
+        {
+          "source": "M470W/level",
+          "destination": "M470W/phones",
+          "control": false
+        }
+      ]
     }
   ]
 }
