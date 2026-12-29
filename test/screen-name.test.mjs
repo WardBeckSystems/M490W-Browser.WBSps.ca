@@ -1,7 +1,7 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
  * Tests the names on the two-row screens of the BROWSER rack (web/screen-name.ts).
- * Run: `node --test Browser.WBSps.ca/test/screen-name.test.mjs` (Node 22.18 or newer reads the .ts file).
+ * Run: `node --test SUB MODULE - Browser.WBSps.ca/test/screen-name.test.mjs` (Node 22.18 or newer reads the .ts file).
  *
  * Why: XTM.WBSps.ca#83, the SOURCE screen showed "WARD-BEC / K MASTER".
  */
