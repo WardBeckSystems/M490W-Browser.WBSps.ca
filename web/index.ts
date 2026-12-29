@@ -38,7 +38,7 @@ import { elmaKnobSvg, installKnobDefs } from '../../src/modules/insert-rack';
 import { knobDragT, wheelT } from '../../src/modules/knob-drag';
 import { racks } from '../../src/audio/engine/racks';
 import { layoutFootTitles } from '../../src/modules/foot-title';
-import { sharedTabUplink, type BrowserTabInfo } from '../../src/modules/tab-uplink';
+import { sharedTabUplink, type BrowserTabInformation } from '../../src/modules/tab-uplink';
 import { browserTap, DAEMON, type IngestStatus } from './browser';
 import { browserMicrophone, type ProcessingKey } from './mic';
 import { headphoneMonitor as monitor, LEVEL_MINIMUM, LEVEL_MAXIMUM } from './monitor';
@@ -53,7 +53,7 @@ import { meetingModule } from './jitsi';
  */
 export interface BrowserAudio {
   tabStream?(): MediaStream | null;
-  tabInfo?: BrowserTabInfo | null;
+  tabInformation?: BrowserTabInformation | null;
   connectSystemAudio(surface: 'browser', forcePrompt?: boolean): unknown;
   stopTabShare?(): void;
 }
@@ -172,9 +172,9 @@ export class BrowserView {
   }
 
   /** Gives the shared stream and its information, or nulls. Why: the M490W, SHARE and the API hover read it. */
-  private get tab(): { stream: MediaStream | null; information: BrowserTabInfo | null } {
+  private get tab(): { stream: MediaStream | null; information: BrowserTabInformation | null } {
     const stream = this.audio?.tabStream?.() ?? null;
-    return { stream, information: stream ? this.audio?.tabInfo ?? null : null };
+    return { stream, information: stream ? this.audio?.tabInformation ?? null : null };
   }
 
   /** Gives the HTML (HyperText Markup Language) of the M490W module. Why: `render` draws the rack from the state. */
