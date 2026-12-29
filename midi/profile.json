@@ -11,12 +11,14 @@
   },
   "models": [
     "M470W",
+    "M490J",
     "M490Q",
     "M490W"
   ],
   "names": [
     "Web Browser Receiver",
     "Web Browser Microphone and Headphone Monitor",
+    "Web Browser Meeting Bridge",
     "Browser Guide"
   ],
   "devices": [
