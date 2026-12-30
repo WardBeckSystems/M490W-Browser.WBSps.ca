@@ -3,7 +3,7 @@
  "devices": [
   {
    "device": "M490W",
-   "title": "Web Browser Receiver",
+   "title": "R9110 HTTP Browser Receiver",
    "plugin": "browser",
    "source": [
     "rust/src/ingest.rs",

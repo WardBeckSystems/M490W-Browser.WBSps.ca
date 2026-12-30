@@ -7,7 +7,8 @@
  * reciever" · "and then another called web browser microphone and heahone monitor inputs"). This file draws the two
  * modules and sends the clicks. browser.ts, mic.ts and monitor.ts hold the state.
  *
- * M490W  WEB BROWSER RECEIVER (one wide)
+ * M490W  R9110 HTTP (Hypertext Transfer Protocol) BROWSER RECEIVER (one wide), named after RFC (Request for Comments) 9110,
+ *        the HTTP semantics standard
  *   SHARED     What is shared: the title of the tab or window on yellow (a name), its origin below it, green while live.
  *   the VU (Volume Unit)     The level of the shared tab, as the page sends it: the 300 milliseconds average (a VU, not the peak).
  *   SHARE      Picks a tab (the picker of the browser). When lit, it shows STOP and stops the share. The page has one
@@ -39,7 +40,7 @@ import { knobDragT, wheelT } from '../../src/modules/knob-drag';
 import { racks } from '../../src/audio/engine/racks';
 import { layoutFootTitles } from '../../src/modules/foot-title';
 import { sharedTabUplink, type BrowserTabInformation } from '../../src/modules/tab-uplink';
-import { browserTap, DAEMON, type IngestStatus } from './browser';
+import { browserTap, DAEMON, BUFFER_SAMPLES, type IngestStatus } from './browser';
 import { browserMicrophone, type ProcessingKey } from './mic';
 import { headphoneMonitor as monitor, LEVEL_MINIMUM, LEVEL_MAXIMUM } from './monitor';
 import { shortFlowName, screenLines } from './screen-name';
@@ -185,15 +186,19 @@ export class BrowserView {
     // When nothing is shared, the name tells it, and the second row is empty (never the same information two times).
     const where = !shared ? ' ' : information?.origin || (information?.surface === 'window' ? 'WINDOW' : information?.surface === 'monitor' ? 'SCREEN' : 'TAB');
     const tip = shared ? `${information?.title ?? ''}${information?.origin ? ` · ${information.origin}` : ''}${information?.sampleRate ? ` · ${information.sampleRate / 1000} kHz` : ''}` : 'Nothing shared: SHARE picks a tab or window';
-    return `<section class="wbs-mod bw-mod bw-rx" data-bw="rx" aria-label="M490W Web Browser Receiver" title="M490W: the browser's own audio (a shared tab or window) into the Tap as wbs-flow-browser-tab">
+    return `<section class="wbs-mod bw-mod bw-rx" data-bw="rx" aria-label="M490W R9110 HTTP Browser Receiver" title="M490W: the browser's own audio (a shared tab or window) into the Tap as wbs-flow-browser-tab">
       <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>M490W</span></div>
       <div class="wbs-mod-grp" data-title="SHARED" title="${escapeMarkup(tip)}">${two(title, shared ? 'yellow' : 'red')}${dotName(where, SCREEN_COLUMNS, '', shared ? 'green' : 'red')}</div>
-      <div class="wbs-mod-grp bw-vu" data-bw-vu="tab" title="The shared tab's level as this page sends it (−18 dBFS = 0 VU)">${squareVuSvg(undefined, 'crop')}</div>
+      <div class="wbs-mod-grp bw-vu" data-bw-vu="tab" title="The level that the Audio Tap receives from the shared tab (−18 dBFS = 0 VU)">${squareVuSvg(undefined, 'crop')}</div>
       <div class="wbs-mod-grp bw-grow bw-main"><div class="wbs-keys bw-keys1">
         <button type="button" class="wbs-key${shared ? ' active' : ''}" data-bw-share aria-pressed="${shared}" title="${escapeMarkup(shared ? 'Sharing: press to stop' : 'Share a tab or window (its audio): the browser asks which')}">${shared ? 'STOP' : 'SHARE'}</button>
       </div></div>
       <div class="wbs-mod-grp" data-title="TAP"><div class="bw-row" title="${escapeMarkup(tap.title)}"><i class="bw-lamp${tap.lamp}"></i>${dotName(tap.text, SCREEN_COLUMNS, '', tap.colour)}</div></div>
-      <div class="wbs-mod-does">BROWSER / RECEIVER</div>
+      <div class="wbs-mod-grp bw-buffer" data-title="BUFFER" title="The Audio Tap's queue of the shared tab over the last two minutes; a red mark: it ran empty">
+        <svg viewBox="0 0 ${BUFFER_SAMPLES} 100" preserveAspectRatio="none" role="img" aria-label="Buffer over time"><path class="bw-empty" d=""/><polyline class="bw-depth" points=""/></svg>
+        <span class="bw-buffer-scale" data-bw-buffer-scale></span>
+      </div>
+      <div class="wbs-mod-does">R9110 / RECEIVER</div>
     </section>`;
   }
 
@@ -260,12 +265,16 @@ export class BrowserView {
   private render(): void {
     if (this.holding || document.querySelector('.dm-menu, .dm-kbd')) return;
     // LEVEL is not part of the shape. A turn moves only the knob (knob()).
-    const html = `<div class="wbs-bay bw-bay">${this.receiverHtml()}
-      <section class="wbs-mod bw-mod bw-mh" data-bw="mh" data-rack-units="2" style="--rack-units:2" aria-label="M470W Web Browser Microphone and Headphone Monitor" title="M470W: this browser's microphone into the Tap (wbs-flow-browser-mic), and any flow of the Tap on this computer's headphones">
+    // The order (user, 2026-12-29: "web browser microphone and tab sharing reciver need to be together... some space then
+    // system audio… then headphone and system outputs from the browser")
+    const half = (name: string, does: string, body: string) => `<section class="wbs-mod bw-mod bw-${name}" data-bw="${name}" aria-label="M470W ${does}">
         <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>M470W</span></div>
-        <div class="bw-cols">${this.microphoneHtml()}${this.headphoneHtml()}</div>
-        <div class="wbs-mod-does">WEB BROWSER MIC / HEADPHONE MONITOR</div>
-      </section>${GUIDE}</div>`;
+        ${body}
+        <div class="wbs-mod-does">${does}</div>
+      </section>`;
+    const space = '<i class="wbs-spacer"></i>';
+    // the computer's own audio (M490U INPUT, M490Y SYS AUDIO) comes in after the first space (settings-modules.ts homeInputs)
+    const html = `<div class="wbs-bay bw-bay">${half('mic', 'WEB BROWSER MIC', this.microphoneHtml())}${this.receiverHtml()}<i class="wbs-spacer bw-inputs-space"></i>${space}${half('hp', 'R9110 / HEADPHONE', this.headphoneHtml())}${GUIDE}</div>`;
     // (a scrolling screen's phase is not a change: samePhase, rack-patch.ts)
     if (samePhase(this.shape, html)) return;
     this.shape = html;
@@ -284,9 +293,11 @@ export class BrowserView {
 
   /** Moves the three needles, at each frame while the rack shows. Why: the VUs show the levels live. */
   private paint(): void {
-    const up = sharedTabUplink(() => DAEMON);
+    const received = browserTap.ingests['browser-tab'];
+    this.paintBuffer();
     const decibels: Record<string, number> = {
-      tab: up.sending ? Math.max(...up.vuDecibels()) : -120,
+      // what the Audio Tap receives, not what this page sends (user, 2026-12-29: "this VU meter should measure the receive signal")
+      tab: received?.receiving && received.dbfs.length ? Math.max(...received.dbfs) : -120,
       mic: browserMicrophone.vuDecibels(),
       hp: monitor.peakDecibels(),
     };
@@ -294,6 +305,21 @@ export class BrowserView {
       const needle = vu.querySelector('.ir-vusq-needle');
       if (needle) moveDial(needle, (decibels[vu.dataset.bwVu!] ?? -120) + VU_AT);
     });
+  }
+
+  /** Draws the buffer graph of the shared tab. Why: a queue that runs empty is heard; the graph shows when. */
+  private paintBuffer(): void {
+    const line = this.element.querySelector('.bw-depth');
+    if (!line) return;
+    const history = browserTap.histories['browser-tab'] ?? [];
+    const top = Math.max(100, ...history.map((sample) => sample.milliseconds));
+    const at = (index: number) => BUFFER_SAMPLES - history.length + index;
+    const points = history.map((sample, index) => `${at(index)},${(100 - (sample.milliseconds / top) * 100).toFixed(1)}`).join(' ');
+    if (line.getAttribute('points') === points) return;
+    line.setAttribute('points', points);
+    this.element.querySelector('.bw-empty')?.setAttribute('d', history.map((sample, index) => (sample.empty ? `M${at(index)} 0V100` : '')).join(''));
+    const scale = this.element.querySelector('[data-bw-buffer-scale]');
+    if (scale) scale.textContent = `${Math.round(history.at(-1)?.milliseconds ?? 0)} / ${Math.round(top)} ms`;
   }
 
   /** Does the action of a click or a key push on a control. Why: one listener on the rack serves all controls. */
@@ -368,7 +394,7 @@ export class BrowserView {
     if (!this.element.contains(target)) return null;
     const control = (target as HTMLElement).closest<HTMLElement>('[data-bw-share], [data-bw-mic], [data-bw-proc], [data-bw-listen], [data-bw-mute], [data-bw-src], [data-bw-level]');
     if (!control) return null;
-    const receiverModule = 'M490W Web Browser Receiver', microphoneModule = 'M470W Web Browser Microphone + Headphone Monitor';
+    const receiverModule = 'M490W R9110 HTTP Browser Receiver', microphoneModule = 'M470W Web Browser Microphone + Headphone Monitor';
     if (control.dataset.bwShare !== undefined) return { module: receiverModule, does: 'The shared tab into the Tap as wbs-flow-browser-tab', control: 'SHARE', value: this.tab.stream ? 'shared' : 'not shared', method: 'LOCAL', path: '/api/ingest/browser-tab', read: '/api/ingest/browser-tab → .receiving' };
     if (control.dataset.bwMic !== undefined) return { module: microphoneModule, does: "This browser's microphone into the Tap as wbs-flow-browser-mic", control: 'MIC ON', value: String(browserMicrophone.on), method: 'LOCAL', path: '/api/ingest/browser-mic', read: '/api/ingest/browser-mic → .receiving' };
     if (control.dataset.bwProc !== undefined) { const key = control.dataset.bwProc as ProcessingKey; return { module: microphoneModule, control: PROCESSING_KEYS.find((entry) => entry[0] === key)![1], value: String(browserMicrophone.saved[key]), range: 'true | false (getUserMedia constraint)', method: 'LOCAL', path: '/api/ingest/browser-mic' }; }

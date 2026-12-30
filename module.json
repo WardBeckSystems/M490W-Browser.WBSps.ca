@@ -2,7 +2,7 @@
   "modules": [
     {
       "model": "M490W",
-      "name": "Web Browser Receiver",
+      "name": "R9110 HTTP Browser Receiver",
       "does": "A SHARED TAB OR WINDOW INTO THE TAP",
       "view": "browser",
       "archive": null,

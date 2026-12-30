@@ -30,7 +30,7 @@
 /* the lamp over its screen: both as large as the module allows */
 .bw-row { display: grid; justify-items: center; gap: 5px; }
 .bw-lamp { width: 22px; height: 22px; border-radius: 50%; background: #3a3a3a; box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.6); }
-.bw-lamp.lit { background: #4ade80; box-shadow: 0 0 6px #22c55e; }
+.bw-lamp.lit { background: var(--health-nominal, #4ade80); box-shadow: 0 0 6px #22c55e; }
 .bw-lamp.bad { background: #ef4444; box-shadow: 0 0 6px #dc2626; }
 /* LEVEL: the knob, its value on the screen below it */
 .bw-level { display: grid; justify-items: center; gap: 4px; }
@@ -49,3 +49,12 @@
 .bw-guide-body i { font-style: normal; color: #fff; }
 .bw-guide-body code { font-size: 9.5px; color: #9fe6a0; }
 .bw-guide-body p { margin: 8px 0 0; color: #9fb0c8; }
+
+/* the buffer graph of the received tab (as the offset history of the TIMING modules) */
+.bw-buffer { flex: 1 1 0; min-height: 34px; display: flex; flex-direction: column; gap: 2px; }
+.bw-buffer svg { flex: 1 1 0; min-height: 0; width: 100%; background: #0a0606; border-radius: 3px; }
+.bw-depth { fill: none; stroke: var(--health-nominal, #39ff6e); stroke-width: 1.5px; vector-effect: non-scaling-stroke; }
+.bw-empty { fill: none; stroke: var(--health-dead, #ff3b2f); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+.bw-buffer-scale { font: 600 0.55rem/1 var(--wbs-mono, ui-monospace, monospace); color: var(--wbs-legend); text-align: right; }
+/* some space between the three sources: the browser's, the computer's, and what goes out (user, 2026-12-29) */
+.bw-bay > .wbs-spacer { display: block !important; flex: 0 0 22px !important; min-width: 22px; }
