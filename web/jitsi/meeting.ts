@@ -36,8 +36,8 @@ export interface Participant {
 
 /** The number of participant slots, and so of flows. */
 export const SLOTS = 8;
-/** Gives the flow of a slot (1 … 8). */
-export const slotFlow = (slot: number): string => `wbs-webrtc-jitsi-${slot}`;
+/** Gives the flow of a slot (1 … 8) of the bridge whose peer names start with `peer`. */
+export const slotFlow = (slot: number, peer = 'jitsi'): string => `wbs-webrtc-${peer}-${slot}`;
 
 /* The part of lib-jitsi-meet that this file uses. */
 export interface JitsiTrack {
@@ -103,7 +103,7 @@ export class Meeting {
   private returnLink: Link | null = null;
   private returnTrack: JitsiTrack | null = null;
 
-  constructor(private readonly library: JitsiLibrary, private readonly tap: string, private readonly settings: MeetingSettings, private readonly changed: () => void) {}
+  constructor(private readonly library: JitsiLibrary, private readonly tap: string, private readonly settings: MeetingSettings, private readonly changed: () => void, private readonly peer = 'jitsi') {}
 
   /** Connects to the server and joins the room. */
   join(): void {
@@ -177,7 +177,7 @@ export class Meeting {
     this.changed();
     try {
       connection.addTransceiver(copy, { direction: 'sendonly' });
-      await offerToTap(connection, `${this.tap}/api/webrtc/whip/jitsi-${participant.slot}`);
+      await offerToTap(connection, `${this.tap}/api/webrtc/whip/${this.peer}-${participant.slot}`);
       participant.sent = true;
     } catch (error) {
       participant.error = error instanceof Error ? error.message : String(error);
