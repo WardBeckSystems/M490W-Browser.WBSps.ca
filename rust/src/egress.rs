@@ -49,6 +49,7 @@ pub fn valid_flow(id: &str) -> bool {
 }
 
 /// One page that listens, for GET /api/egress. Why: the status shows each listener and its counts.
+#[derive(Clone)]
 struct Listener {
     flow: String,
     since: Instant,
@@ -201,7 +202,8 @@ impl Egress for FlowEgress {
 
 /// GET /api/egress: the chunk, the limit and each listener. Why: the face and the tests read the listeners.
 pub fn all() -> Value {
-    let table = lock(listeners());
+    // The threads that send wait for this lock: it is held for the copy only.
+    let table = lock(listeners()).clone();
     let mut sorted: Vec<(&u64, &Listener)> = table.iter().collect();
     sorted.sort_by_key(|(id, _)| **id);
     json!({"chunk_ms": CHUNK_MILLISECONDS, "max_behind_ms": MAXIMUM_BEHIND_MILLISECONDS, "listeners": sorted.iter().map(|(id, listener)| json!({

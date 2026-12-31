@@ -214,12 +214,16 @@ pub fn post(name: &str, body: &[u8]) -> Result<(), String> {
 pub fn status(name: &str) -> Option<Value> {
     let (index, entry) = specification(name)?;
     let slot = &slots()[index];
-    let queue = lock(&slot.queue);
-    let receiving = queue.last.is_some_and(|arrived| arrived.elapsed() < IDLE);
-    let dbfs: Vec<f64> = queue.peak.iter().map(|peak| if *peak > 0.0 && receiving { (200.0 * (*peak as f64).log10()).round() / 10.0 } else { -120.0 }).collect();
+    // The writer thread waits for this lock: it is held for the copy only.
+    let (last, peaks, depth, frames_in, underruns, dropped) = {
+        let queue = lock(&slot.queue);
+        (queue.last, queue.peak.clone(), queue.depth(), queue.frames_in, queue.underruns, queue.dropped)
+    };
+    let receiving = last.is_some_and(|arrived| arrived.elapsed() < IDLE);
+    let dbfs: Vec<f64> = peaks.iter().map(|peak| if *peak > 0.0 && receiving { (200.0 * (*peak as f64).log10()).round() / 10.0 } else { -120.0 }).collect();
     Some(json!({"name": entry.name, "flow": entry.flow, "label": entry.label, "channels": entry.channels, "rate": RATE,
-                "receiving": receiving, "depth_ms": (queue.depth() as f64 * 1000.0 / RATE as f64).round(), "frames_in": queue.frames_in,
-                "underruns": queue.underruns, "dropped": queue.dropped, "dbfs": dbfs, "writing": slot.started.get().is_some()}))
+                "receiving": receiving, "depth_ms": (depth as f64 * 1000.0 / RATE as f64).round(), "frames_in": frames_in,
+                "underruns": underruns, "dropped": dropped, "dbfs": dbfs, "writing": slot.started.get().is_some()}))
 }
 
 /// GET /api/ingest: the state of each ingest. Why: the face reads all ingests in one call.
