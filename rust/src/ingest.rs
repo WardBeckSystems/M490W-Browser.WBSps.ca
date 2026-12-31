@@ -35,7 +35,7 @@ use std::time::{Duration, Instant};
 
 use serde_json::{json, Value};
 use wbs_mxl::{engine, MxlFlow};
-use wbs_rackio::{lock, MAX_BLOCK, RING_S};
+use wbs_rackio::{lock, MAXIMUM_BLOCK, RING_SECONDS};
 
 /// The sample rate of each ingest, in hertz. Why: the page resamples to 48 kHz, and the flows use this rate.
 pub const RATE: u32 = 48000;
@@ -243,13 +243,13 @@ fn start(index: usize) {
 fn writer(index: usize) {
     let entry = &INGESTS[index];
     let mxl_engine = engine();
-    let flow = Arc::new(MxlFlow::new(&mxl_engine.shm_base_dir(), &mxl_engine.domain_id(), entry.flow, entry.label, RATE, entry.channels, RATE as usize * RING_S, 256, "browser"));
+    let flow = Arc::new(MxlFlow::new(&mxl_engine.shared_memory_base_folder(), &mxl_engine.domain_id(), entry.flow, entry.label, RATE, entry.channels, RATE as usize * RING_SECONDS, 256, "browser"));
     wbs_mxl::register_flow(flow.clone());
-    wbs_log::info("browser", &format!("writing {} ({}, {} ch)", entry.flow, entry.what, entry.channels));
+    wbs_log::information("browser", &format!("writing {} ({}, {} ch)", entry.flow, entry.what, entry.channels));
     let mut next = 0u64;
     loop {
-        let now = ((wbs_common::current_tai_ns() as u128 * RATE as u128) / 1_000_000_000u128) as u64;
-        if next == 0 || next > now || now - next > MAX_BLOCK as u64 {
+        let now = ((wbs_common::current_tai_nanoseconds() as u128 * RATE as u128) / 1_000_000_000u128) as u64;
+        if next == 0 || next > now || now - next > MAXIMUM_BLOCK as u64 {
             next = now; // A start or a stall: write from the live edge.
         } else if now > next {
             let frame_count = (now - next) as usize;

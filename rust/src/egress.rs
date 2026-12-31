@@ -27,7 +27,7 @@ use std::sync::{Mutex, OnceLock};
 use std::time::{Duration, Instant};
 
 use serde_json::{json, Value};
-use wbs_plugin::{Egress, EgressMsg};
+use wbs_plugin::{Egress, EgressMessage};
 use wbs_rackio::{lock, Reader};
 
 /// The length of each binary message, in milliseconds. Why: the page and the devices list use the same chunk.
@@ -68,7 +68,7 @@ static NEXT_ID: AtomicU64 = AtomicU64::new(1);
 ///
 /// Why: the reader compares its position with the head on one count, without the wrap of the ring.
 fn absolute_head(now_absolute: u64, reader: &Reader) -> Option<u64> {
-    let ring_length = reader.len().max(1) as u64;
+    let ring_length = reader.ring_length().max(1) as u64;
     let head = reader.head()? as u64;
     let behind = (now_absolute % ring_length + ring_length - head) % ring_length;
     // A head ahead of the clock (a writer that stamps the future) counts as now.
@@ -121,14 +121,14 @@ impl FlowEgress {
     pub fn new(flow: &str) -> FlowEgress {
         let id = NEXT_ID.fetch_add(1, Ordering::Relaxed);
         lock(listeners()).insert(id, Listener { flow: flow.to_string(), since: Instant::now(), frames_sent: 0, dropped: 0 });
-        wbs_log::info("browser", &format!("headphone monitor {id}: {flow} to the page"));
+        wbs_log::information("browser", &format!("headphone monitor {id}: {flow} to the page"));
         FlowEgress { id, flow: flow.to_string(), reader: None, tried: None, next: 0, said: String::new() }
     }
 
     /// Gives the hello text when it changed, else `None`.
     ///
     /// Why: the page must know the label, the width and the rate before it plays, and when they change.
-    fn hello(&mut self) -> Option<EgressMsg> {
+    fn hello(&mut self) -> Option<EgressMessage> {
         let hello = match &self.reader {
             Some(reader) => json!({"flow": self.flow, "found": true, "label": reader.label(), "channels": reader.channels(), "rate": reader.rate(), "chunk_ms": CHUNK_MILLISECONDS}),
             None => json!({"flow": self.flow, "found": false}),
@@ -138,7 +138,7 @@ impl FlowEgress {
             return None;
         }
         self.said = text.clone();
-        Some(EgressMsg::Text(text))
+        Some(EgressMessage::Text(text))
     }
 }
 
@@ -146,7 +146,7 @@ impl Drop for FlowEgress {
     /// Removes the listener. Why: the status must not show a closed WebSocket.
     fn drop(&mut self) {
         lock(listeners()).remove(&self.id);
-        wbs_log::info("browser", &format!("headphone monitor {}: {} closed", self.id, self.flow));
+        wbs_log::information("browser", &format!("headphone monitor {}: {} closed", self.id, self.flow));
     }
 }
 
@@ -154,7 +154,7 @@ impl Egress for FlowEgress {
     /// Gives the next message: the hello, 40 milliseconds of audio, or `Idle` after 50 milliseconds with nothing.
     ///
     /// Why: the host calls this in a loop and sends each message on the WebSocket.
-    fn next(&mut self) -> Option<EgressMsg> {
+    fn next(&mut self) -> Option<EgressMessage> {
         let started = Instant::now();
         loop {
             if self.reader.is_none() && self.tried.is_none_or(|tried| tried.elapsed() >= RETRY) {
@@ -168,7 +168,7 @@ impl Egress for FlowEgress {
             if let Some(reader) = &self.reader {
                 let rate = reader.rate() as u64;
                 let chunk = rate * CHUNK_MILLISECONDS / 1000;
-                let now_absolute = ((wbs_common::current_tai_ns() as u128 * rate as u128) / 1_000_000_000u128) as u64;
+                let now_absolute = ((wbs_common::current_tai_nanoseconds() as u128 * rate as u128) / 1_000_000_000u128) as u64;
                 let Some(end) = absolute_head(now_absolute, reader) else {
                     self.reader = None; // The flow is gone. The reader looks for it again.
                     continue;
@@ -182,17 +182,17 @@ impl Egress for FlowEgress {
                 }
                 if end - self.next >= chunk {
                     let frame_count = chunk as usize;
-                    let position = (self.next % reader.len().max(1) as u64) as usize;
+                    let position = (self.next % reader.ring_length().max(1) as u64) as usize;
                     let planar = reader.read(position, frame_count);
                     self.next += chunk;
                     if let Some(listener) = lock(listeners()).get_mut(&self.id) {
                         listener.frames_sent += chunk;
                     }
-                    return Some(EgressMsg::Binary(to_stereo_le(&planar, frame_count)));
+                    return Some(EgressMessage::Binary(to_stereo_le(&planar, frame_count)));
                 }
             }
             if started.elapsed() >= WAIT {
-                return Some(EgressMsg::Idle);
+                return Some(EgressMessage::Idle);
             }
             std::thread::sleep(Duration::from_millis(4));
         }
@@ -268,10 +268,10 @@ mod tests {
     fn a_missing_flow_says_so_once() {
         let mut egress = FlowEgress::new("wbs-no-such-flow-for-the-test");
         match egress.next() {
-            Some(EgressMsg::Text(text)) => assert!(text.contains("\"found\":false"), "{text}"),
+            Some(EgressMessage::Text(text)) => assert!(text.contains("\"found\":false"), "{text}"),
             _ => panic!("a hello first"),
         }
-        assert!(matches!(egress.next(), Some(EgressMsg::Idle)), "then idle, not the hello again");
+        assert!(matches!(egress.next(), Some(EgressMessage::Idle)), "then idle, not the hello again");
         assert!(all()["listeners"].as_array().unwrap().iter().any(|listener| listener["flow"] == "wbs-no-such-flow-for-the-test"));
         assert_eq!(status("wbs-no-such-flow-for-the-test")["listeners"], 1);
         drop(egress);
