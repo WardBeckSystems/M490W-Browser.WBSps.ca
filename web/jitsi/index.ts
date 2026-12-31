@@ -99,7 +99,7 @@ class MeetingModule {
     const set = target.closest<HTMLElement>('[data-jitsi-set]')?.dataset.jitsiSet as keyof MeetingSettings | undefined;
     const mute = target.closest<HTMLElement>('[data-jitsi-mute]')?.dataset.jitsiMute;
     const returnScreen = target.closest<HTMLElement>('[data-jitsi-return]');
-    if (set) openDotKeyboard({ title: set === 'server' ? 'SERVER' : set === 'room' ? 'ROOM' : 'XMPP DOMAIN', value: this.settings[set] || (set === 'server' ? 'https://' : ''), max: 80, anyCase: true, done: (value) => this.save({ [set]: value.trim().toLowerCase() }) });
+    if (set) openDotKeyboard({ title: set === 'server' ? 'SERVER' : set === 'room' ? 'ROOM' : 'XMPP DOMAIN', value: this.settings[set] || (set === 'server' ? 'https://' : ''), maximum: 80, anyCase: true, done: (value) => this.save({ [set]: value.trim().toLowerCase() }) });
     else if (mute) this.meeting?.mute(Number(mute));
     else if (returnScreen) void this.pickReturn(returnScreen, tap);
     else if (target.closest('[data-jitsi-join]')) void this.toggle(tap);

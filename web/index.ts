@@ -36,7 +36,7 @@ import { samePhase } from '../../src/modules/rack-patch';
 import { openDotMenu, dotMenuOpenFrom, closeDotMenu, type DotChoice } from '../../src/views/xtm/lib/dot-select';
 import { squareVuSvg, moveDial } from '../../src/modules/square-vu';
 import { elmaKnobSvg, installKnobDefs } from '../../src/modules/insert-rack';
-import { knobDragT, wheelT } from '../../src/modules/knob-drag';
+import { knobDragTravel, wheelTravel } from '../../src/modules/knob-drag';
 import { racks } from '../../src/audio/engine/racks';
 import { layoutFootTitles } from '../../src/modules/foot-title';
 import { sharedTabUplink, type BrowserTabInformation } from '../../src/modules/tab-uplink';
@@ -151,20 +151,20 @@ export class BrowserView {
     this.element.addEventListener('dblclick', (clickEvent) => { if ((clickEvent.target as HTMLElement).closest('[data-bw-level]')) monitor.setLevel(0); });
     // The drag law (src/modules/knob-drag.ts): up / down, 200 pixels for the whole LEVEL travel, fine with Shift / Control /
     // a second finger; the wheel one decibel a notch.
-    const LEVEL = { min: LEVEL_MINIMUM, max: LEVEL_MAXIMUM, step: 1 };
+    const LEVEL = { minimum: LEVEL_MINIMUM, maximum: LEVEL_MAXIMUM, step: 1 };
     const levelPosition = () => (monitor.saved.level - LEVEL_MINIMUM) / (LEVEL_MAXIMUM - LEVEL_MINIMUM);
     const toLevel = (position: number) => monitor.setLevel(LEVEL_MINIMUM + position * (LEVEL_MAXIMUM - LEVEL_MINIMUM));
     this.element.addEventListener('wheel', (wheelEvent) => {
       if (!(wheelEvent.target as HTMLElement).closest('[data-bw-level]')) return;
       wheelEvent.preventDefault();
-      const step = wheelT(wheelEvent, LEVEL);
+      const step = wheelTravel(wheelEvent, LEVEL);
       if (step) { toLevel(Math.max(0, Math.min(1, levelPosition() + step))); this.knob(); }
     }, { passive: false });
     this.element.addEventListener('pointerdown', (pointerEvent) => {
       const knob = (pointerEvent.target as HTMLElement).closest<HTMLElement>('[data-bw-level]');
       if (!knob || pointerEvent.button > 0) return;
       this.holding = true;
-      knobDragT(pointerEvent, knob, LEVEL, levelPosition(), (position) => { toLevel(position); this.knob(); }, () => { this.holding = false; this.render(); });
+      knobDragTravel(pointerEvent, knob, LEVEL, levelPosition(), (position) => { toLevel(position); this.knob(); }, () => { this.holding = false; this.render(); });
     });
     registerApiHover((target) => this.apiOf(target));
     this.render();
