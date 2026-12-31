@@ -311,28 +311,7 @@ Hold the model number M490W for 0.6 s: the board opens.
 <!-- made:use -->
 Open the XTM at [#browser](https://xtm.wbsps.ca/#browser). The [Ward-Beck Audio Tap](https://github.com/WardBeckSystems/Ward-Beck-Audio-Tap) must run on the same computer.
 
-**M490W Web Browser Receiver**
-
-1. PUSH SHARE. The browser asks what to share.
-2. PICK a tab, and share its audio too.
-3. WATCH its name come up at SHARED.
-4. WATCH the lamp at TAP turn green.
-
-**M470W Web Browser Microphone and Headphone Monitor**
-
-1. PICK your microphone at MIC.
-2. PUSH MIC ON, and allow the microphone.
-3. WATCH the lamp at TAP turn green.
-4. PICK the flow to hear at HEADPHONE.
-5. PUSH LISTEN.
-6. TURN the knob to set your level.
-7. WATCH the lamp at LINK turn green.
-
-**M490Q Browser Guide**
-
-1. PICK a part: SEND A TAB or TALK.
-2. SET each module as its steps say.
-3. WATCH the TAP lamp turn green.
+The steps of each job are in the [Manual](#manual).
 <!-- /made:use -->
 
 ## Controls
