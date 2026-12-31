@@ -1,0 +1,382 @@
+{
+  "modules": [
+    {
+      "model": "M490W",
+      "name": "R9110 HTTP Browser Receiver",
+      "purpose": "The M490W takes the sound of a browser tab into the console. Use it for a web meeting, a player on a page or a music site.",
+      "works": "The browser asks which tab or window you want to share. This page then sends the sound to the Audio Tap, and the Tap makes a flow of it. The flow has the name wbs-flow-browser-tab. The meter and the lamp show what the Tap receives, so they prove that the sound arrived.",
+      "controls": [
+        {
+          "name": "SHARED",
+          "does": "Shows the title of the shared tab in yellow. NOT SHARED means that nothing is shared.",
+          "match": [
+            "[data-title=\"SHARED\"]"
+          ]
+        },
+        {
+          "name": "VU meter",
+          "does": "Shows the level that the Tap receives. 0 VU is −18 dBFS.",
+          "match": [
+            "[data-bw-vu=\"tab\"]"
+          ]
+        },
+        {
+          "name": "SHARE",
+          "does": "Opens the choice of the browser. While a tab is shared, the key shows STOP and ends the share.",
+          "match": [
+            "[data-bw-share]"
+          ]
+        },
+        {
+          "name": "TAP",
+          "does": "Shows the state of the path. The lamp is green when the Tap has the sound. The screen shows the wait in ms, U for an empty buffer and D for lost sound.",
+          "match": [
+            ".bw-row"
+          ]
+        },
+        {
+          "name": "BUFFER",
+          "does": "Shows the wait of the last two minutes as a graph. Red means that the buffer was empty.",
+          "match": [
+            ".bw-buffer"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "title": "bring the sound of a meeting into the console",
+          "steps": [
+            "Open the meeting in another tab.",
+            "Push SHARE.",
+            "Pick the tab of the meeting.",
+            "Turn on the choice that also shares the sound of the tab.",
+            "Confirm in the browser.",
+            "Pick the flow wbs-flow-browser-tab on a channel."
+          ],
+          "result": "SHARED shows the title, the TAP lamp is green and the VU meter moves."
+        },
+        {
+          "title": "end the share",
+          "steps": [
+            "Take the channel of the meeting down.",
+            "Push STOP."
+          ],
+          "result": "SHARED shows NOT SHARED and the flow is silent."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "SHARED shows the title, but the VU meter does not move.",
+          "cause": "The sound of the tab is not shared, or the tab is silent.",
+          "remedy": "Push STOP, then SHARE again, and turn on the sound of the tab."
+        },
+        {
+          "sign": "BUFFER has red parts and the sound breaks.",
+          "cause": "The computer is too busy to deliver the sound in time.",
+          "remedy": "Close other tabs and programs."
+        },
+        {
+          "sign": "A screen shows NO TAP.",
+          "cause": "The Audio Tap does not run on this computer.",
+          "remedy": "Start the Ward-Beck Audio Tap."
+        }
+      ]
+    },
+    {
+      "model": "M470W",
+      "name": "Web Browser Microphone and Headphone Monitor",
+      "purpose": "The M470W connects your own microphone and headphones to the console through the browser. One half sends your microphone and the other half lets you hear any flow.",
+      "works": "The two halves work separately. WEB BROWSER MIC sends the microphone of this computer to the Audio Tap as the flow wbs-flow-browser-mic. R9110 / HEADPHONE plays one flow of the Tap on this computer only. What you do with LEVEL and MUTE does not change the program.",
+      "controls": [
+        {
+          "name": "MIC",
+          "does": "Shows the microphone. Click it to pick another one. It starts at DEFAULT.",
+          "match": [
+            "[data-bw-mic-dev]"
+          ]
+        },
+        {
+          "name": "ECHO, NOISE and AGC",
+          "does": "Turn on the sound processing of the browser: against echo, against noise, and automatic gain. All three are out at the start.",
+          "match": [
+            "[data-bw-proc]"
+          ]
+        },
+        {
+          "name": "MIC VU meter",
+          "does": "Shows the level that this page sends. 0 VU is −18 dBFS.",
+          "match": [
+            "[data-bw-vu=\"mic\"]"
+          ]
+        },
+        {
+          "name": "MIC ON",
+          "does": "Turns the microphone on and sends it. Push it again to stop.",
+          "match": [
+            "[data-bw-mic]"
+          ]
+        },
+        {
+          "name": "TAP",
+          "does": "Shows the state of the path. The lamp is green when the Tap has your voice. MIC OFF means that nothing goes out.",
+          "match": [
+            "[data-title=\"TAP\"]"
+          ]
+        },
+        {
+          "name": "HEADPHONE",
+          "where": "On the second half of the module, R9110 / HEADPHONE",
+          "does": "Shows the flow that you hear. Click it to pick another one. It starts at MASTER.",
+          "match": [
+            "[data-bw-src]"
+          ]
+        },
+        {
+          "name": "OUTPUT",
+          "where": "On the second half of the module, R9110 / HEADPHONE",
+          "does": "Shows the output of this computer. Click it to pick another one, when your browser can do that.",
+          "match": [
+            "[data-bw-out]"
+          ]
+        },
+        {
+          "name": "HEADPHONE VU meter",
+          "where": "On the second half of the module, R9110 / HEADPHONE",
+          "does": "Shows what you hear, after LEVEL and MUTE.",
+          "match": [
+            "[data-bw-vu=\"hp\"]"
+          ]
+        },
+        {
+          "name": "LEVEL",
+          "where": "On the second half of the module, R9110 / HEADPHONE",
+          "does": "Sets how loud you hear, from OFF at the bottom to +6 dB. It starts at −12 dB. A double-click sets 0 dB.",
+          "match": [
+            "[data-bw-level]"
+          ]
+        },
+        {
+          "name": "LISTEN",
+          "where": "On the second half of the module, R9110 / HEADPHONE",
+          "does": "Starts and stops the sound.",
+          "match": [
+            "[data-bw-listen]"
+          ]
+        },
+        {
+          "name": "MUTE",
+          "where": "On the second half of the module, R9110 / HEADPHONE",
+          "does": "Makes the headphones silent. The flow still comes, so the sound is back at once.",
+          "match": [
+            "[data-bw-mute]"
+          ]
+        },
+        {
+          "name": "LINK",
+          "where": "On the second half of the module, R9110 / HEADPHONE",
+          "does": "Shows the state of the headphone path: OFF, NO TAP, NO FLOW, or a green lamp with the wait in ms.",
+          "match": [
+            "[data-title=\"LINK\"]"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "title": "speak into the console",
+          "steps": [
+            "Click MIC and pick your microphone.",
+            "Push MIC ON.",
+            "Allow the microphone when the browser asks.",
+            "Speak and look at the MIC VU meter.",
+            "Pick the flow wbs-flow-browser-mic on a channel."
+          ],
+          "result": "The TAP lamp is green and the channel has your voice."
+        },
+        {
+          "title": "listen to a flow on headphones",
+          "steps": [
+            "Put on your headphones.",
+            "Turn LEVEL down.",
+            "Click HEADPHONE and pick the flow.",
+            "Push LISTEN.",
+            "Turn LEVEL up slowly."
+          ],
+          "result": "The LINK lamp is green and you hear the flow. The program does not change."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "MIC ON does not stay on.",
+          "cause": "The browser refused the microphone.",
+          "remedy": "Allow the microphone for this page in the address bar, then push MIC ON again."
+        },
+        {
+          "sign": "LINK shows NO FLOW.",
+          "cause": "The picked flow does not exist now.",
+          "remedy": "Click HEADPHONE and pick another flow."
+        },
+        {
+          "sign": "You hear your own voice late, or a howl.",
+          "cause": "Your loudspeakers play the program that has your microphone.",
+          "remedy": "Use headphones, or push MUTE."
+        },
+        {
+          "sign": "A screen shows NO TAP.",
+          "cause": "The Audio Tap does not run on this computer.",
+          "remedy": "Start the Ward-Beck Audio Tap."
+        }
+      ]
+    },
+    {
+      "model": "M490J",
+      "name": "Web Browser Meeting Bridge",
+      "purpose": "The M490J brings a Jitsi meeting into the intercom, with each participant alone. Jitsi is a free program for web meetings. You can then give each person an own channel.",
+      "works": "The module joins the room as one more participant. It sends the voice of each other person to an own flow, up to eight people. RETURN is the sound that the meeting hears. Use a mix without the meeting itself, so that nobody hears an echo. There are two modules, so two meetings are possible.",
+      "controls": [
+        {
+          "name": "SERVER",
+          "does": "Holds the address of the Jitsi server. Click it to type.",
+          "match": [
+            "[data-jitsi-set=\"server\"]"
+          ]
+        },
+        {
+          "name": "ROOM",
+          "does": "Holds the name of the room. Click it to type.",
+          "match": [
+            "[data-jitsi-set=\"room\"]"
+          ]
+        },
+        {
+          "name": "XMPP",
+          "does": "Holds two names inside the server. Leave them at AS SERVER and CONFERENCE. unless the server needs others.",
+          "match": [
+            "[data-jitsi-set=\"domain\"], [data-jitsi-set=\"roomDomain\"]"
+          ]
+        },
+        {
+          "name": "RETURN",
+          "does": "Shows the flow that the meeting hears. It starts at NONE. Click it to pick.",
+          "match": [
+            "[data-jitsi-return]"
+          ]
+        },
+        {
+          "name": "Participants",
+          "does": "Show up to eight names. Green is sent to the Tap, yellow is not yet sent, and red is a fault.",
+          "match": [
+            ".jitsi-cell"
+          ]
+        },
+        {
+          "name": "MUTE 1 to MUTE 8",
+          "does": "Stop the sound of one participant into the console.",
+          "match": [
+            "[data-jitsi-mute]"
+          ]
+        },
+        {
+          "name": "JOIN",
+          "does": "Joins the room. The key then shows LEAVE and leaves it.",
+          "match": [
+            "[data-jitsi-join]"
+          ]
+        },
+        {
+          "name": "ROOM STATE",
+          "does": "Shows NOT JOINED, JOINING, JOINED or ERROR. It also shows how many more people are in the room.",
+          "match": [
+            "[data-title=\"ROOM STATE\"]"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "title": "take a meeting on air",
+          "steps": [
+            "Click SERVER and type the address.",
+            "Click ROOM and type the name of the room.",
+            "Click RETURN and pick a mix that does not have the meeting in it.",
+            "Push JOIN.",
+            "Wait until the names are green.",
+            "Pick the flow of each participant on its own channel."
+          ],
+          "result": "ROOM STATE shows JOINED. You can set the level of each person alone."
+        },
+        {
+          "title": "take one noisy person out",
+          "steps": [
+            "Ask the people to speak one at a time.",
+            "Find the name of the noisy person.",
+            "Push the MUTE key with that number."
+          ],
+          "result": "The console no longer has that person. The meeting still hears them."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "The people of the meeting hear themselves late.",
+          "cause": "RETURN has the sound of the meeting in it.",
+          "remedy": "Pick a mix without the participants at RETURN."
+        },
+        {
+          "sign": "ROOM STATE shows ERROR.",
+          "cause": "The server or the room does not accept the module.",
+          "remedy": "Compare SERVER and ROOM with the address of the meeting. Ask who runs the server for the XMPP names."
+        },
+        {
+          "sign": "A person is in the room, but not on the module.",
+          "cause": "The module has eight places.",
+          "remedy": "Use the second M490J, or ask somebody to leave."
+        },
+        {
+          "sign": "All participants go away.",
+          "cause": "The page was closed or loaded again, so the module left the room.",
+          "remedy": "Push JOIN again."
+        }
+      ],
+      "notes": [
+        "This browser keeps the settings."
+      ]
+    },
+    {
+      "model": "M490Q",
+      "name": "Browser Guide",
+      "purpose": "The M490Q is a card with short instructions for this bucket. Read it when you do not know which module you need.",
+      "works": "The card has a part for each job: SEND A TAB, SEND THIS COMPUTER, TALK, LISTEN, MEETING and JITSI. Each part names the module and the keys. The card has no keys of its own.",
+      "controls": [
+        {
+          "name": "Instructions",
+          "does": "Show the steps for each job.",
+          "match": [
+            ".bw-guide-body"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "title": "find the correct module for a job",
+          "steps": [
+            "Read the headings of the card.",
+            "Pick the part that is your job.",
+            "Go to the module that the part names.",
+            "Do the steps in their order."
+          ],
+          "result": "The TAP lamp of that module turns green, so the Audio Tap has the sound."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "The steps are correct, but the TAP lamp stays dark.",
+          "cause": "The Audio Tap does not run on this computer.",
+          "remedy": "Start the Ward-Beck Audio Tap."
+        },
+        {
+          "sign": "The card names a module that is not in this bucket.",
+          "cause": "The M490J is in the intercom.",
+          "remedy": "Go to INTERCOM and find the M490J."
+        }
+      ]
+    }
+  ]
+}

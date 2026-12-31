@@ -85,6 +85,206 @@ their Tap plugin (`rust/`, crate `wbs-browser`).
 The M490W takes its number from the M490 Stereo Input Module, the M470W from the M470 Input Module. W is for web. Until
 2026-12-17 the faces said WBR and WBM.
 
+## Manual
+
+<!-- made:manual -->
+The same manual is in the console: put the pointer on the module and press **?**.
+
+- M490W R9110 HTTP Browser Receiver
+- M470W Web Browser Microphone and Headphone Monitor
+- M490J Web Browser Meeting Bridge
+- M490Q Browser Guide
+
+### M490W R9110 HTTP Browser Receiver
+
+#### What it is for
+
+The M490W takes the sound of a browser tab into the console. Use it for a web meeting, a player on a page or a music site.
+
+#### How it works
+
+The browser asks which tab or window you want to share. This page then sends the sound to the Audio Tap, and the Tap makes a flow of it. The flow has the name wbs-flow-browser-tab. The meter and the lamp show what the Tap receives, so they prove that the sound arrived.
+
+#### On the face
+
+| No. | Control | What it does |
+|---|---|---|
+| 1 | **SHARED** | Shows the title of the shared tab in yellow. NOT SHARED means that nothing is shared. |
+| 2 | **VU meter** | Shows the level that the Tap receives. 0 VU is −18 dBFS. |
+| 3 | **SHARE** | Opens the choice of the browser. While a tab is shared, the key shows STOP and ends the share. |
+| 4 | **TAP** | Shows the state of the path. The lamp is green when the Tap has the sound. The screen shows the wait in ms, U for an empty buffer and D for lost sound. |
+| 5 | **BUFFER** | Shows the wait of the last two minutes as a graph. Red means that the buffer was empty. |
+
+#### How to bring the sound of a meeting into the console
+
+1. Open the meeting in another tab.
+2. Push SHARE.
+3. Pick the tab of the meeting.
+4. Turn on the choice that also shares the sound of the tab.
+5. Confirm in the browser.
+6. Pick the flow wbs-flow-browser-tab on a channel.
+
+**Result:** SHARED shows the title, the TAP lamp is green and the VU meter moves.
+
+#### How to end the share
+
+1. Take the channel of the meeting down.
+2. Push STOP.
+
+**Result:** SHARED shows NOT SHARED and the flow is silent.
+
+#### If something is wrong
+
+| What you see or hear | Why | What to do |
+|---|---|---|
+| SHARED shows the title, but the VU meter does not move. | The sound of the tab is not shared, or the tab is silent. | Push STOP, then SHARE again, and turn on the sound of the tab. |
+| BUFFER has red parts and the sound breaks. | The computer is too busy to deliver the sound in time. | Close other tabs and programs. |
+| A screen shows NO TAP. | The Audio Tap does not run on this computer. | Start the Ward-Beck Audio Tap. |
+
+### M470W Web Browser Microphone and Headphone Monitor
+
+#### What it is for
+
+The M470W connects your own microphone and headphones to the console through the browser. One half sends your microphone and the other half lets you hear any flow.
+
+#### How it works
+
+The two halves work separately. WEB BROWSER MIC sends the microphone of this computer to the Audio Tap as the flow wbs-flow-browser-mic. R9110 / HEADPHONE plays one flow of the Tap on this computer only. What you do with LEVEL and MUTE does not change the program.
+
+#### On the face
+
+| No. | Control | What it does |
+|---|---|---|
+| 1 | **MIC** | Shows the microphone. Click it to pick another one. It starts at DEFAULT. |
+| 2 | **ECHO, NOISE and AGC** | Turn on the sound processing of the browser: against echo, against noise, and automatic gain. All three are out at the start. |
+| 3 | **MIC VU meter** | Shows the level that this page sends. 0 VU is −18 dBFS. |
+| 4 | **MIC ON** | Turns the microphone on and sends it. Push it again to stop. |
+| 5 | **TAP** | Shows the state of the path. The lamp is green when the Tap has your voice. MIC OFF means that nothing goes out. |
+| 6 | **HEADPHONE** | On the second half of the module, R9110 / HEADPHONE. Shows the flow that you hear. Click it to pick another one. It starts at MASTER. |
+| 7 | **OUTPUT** | On the second half of the module, R9110 / HEADPHONE. Shows the output of this computer. Click it to pick another one, when your browser can do that. |
+| 8 | **HEADPHONE VU meter** | On the second half of the module, R9110 / HEADPHONE. Shows what you hear, after LEVEL and MUTE. |
+| 9 | **LEVEL** | On the second half of the module, R9110 / HEADPHONE. Sets how loud you hear, from OFF at the bottom to +6 dB. It starts at −12 dB. A double-click sets 0 dB. |
+| 10 | **LISTEN** | On the second half of the module, R9110 / HEADPHONE. Starts and stops the sound. |
+| 11 | **MUTE** | On the second half of the module, R9110 / HEADPHONE. Makes the headphones silent. The flow still comes, so the sound is back at once. |
+| 12 | **LINK** | On the second half of the module, R9110 / HEADPHONE. Shows the state of the headphone path: OFF, NO TAP, NO FLOW, or a green lamp with the wait in ms. |
+
+#### How to speak into the console
+
+1. Click MIC and pick your microphone.
+2. Push MIC ON.
+3. Allow the microphone when the browser asks.
+4. Speak and look at the MIC VU meter.
+5. Pick the flow wbs-flow-browser-mic on a channel.
+
+**Result:** The TAP lamp is green and the channel has your voice.
+
+#### How to listen to a flow on headphones
+
+1. Put on your headphones.
+2. Turn LEVEL down.
+3. Click HEADPHONE and pick the flow.
+4. Push LISTEN.
+5. Turn LEVEL up slowly.
+
+**Result:** The LINK lamp is green and you hear the flow. The program does not change.
+
+#### If something is wrong
+
+| What you see or hear | Why | What to do |
+|---|---|---|
+| MIC ON does not stay on. | The browser refused the microphone. | Allow the microphone for this page in the address bar, then push MIC ON again. |
+| LINK shows NO FLOW. | The picked flow does not exist now. | Click HEADPHONE and pick another flow. |
+| You hear your own voice late, or a howl. | Your loudspeakers play the program that has your microphone. | Use headphones, or push MUTE. |
+| A screen shows NO TAP. | The Audio Tap does not run on this computer. | Start the Ward-Beck Audio Tap. |
+
+### M490J Web Browser Meeting Bridge
+
+#### What it is for
+
+The M490J brings a Jitsi meeting into the intercom, with each participant alone. Jitsi is a free program for web meetings. You can then give each person an own channel.
+
+#### How it works
+
+The module joins the room as one more participant. It sends the voice of each other person to an own flow, up to eight people. RETURN is the sound that the meeting hears. Use a mix without the meeting itself, so that nobody hears an echo. There are two modules, so two meetings are possible.
+
+#### On the face
+
+| No. | Control | What it does |
+|---|---|---|
+| 1 | **SERVER** | Holds the address of the Jitsi server. Click it to type. |
+| 2 | **ROOM** | Holds the name of the room. Click it to type. |
+| 3 | **XMPP** | Holds two names inside the server. Leave them at AS SERVER and CONFERENCE. unless the server needs others. |
+| 4 | **RETURN** | Shows the flow that the meeting hears. It starts at NONE. Click it to pick. |
+| 5 | **Participants** | Show up to eight names. Green is sent to the Tap, yellow is not yet sent, and red is a fault. |
+| 6 | **MUTE 1 to MUTE 8** | Stop the sound of one participant into the console. |
+| 7 | **JOIN** | Joins the room. The key then shows LEAVE and leaves it. |
+| 8 | **ROOM STATE** | Shows NOT JOINED, JOINING, JOINED or ERROR. It also shows how many more people are in the room. |
+
+#### How to take a meeting on air
+
+1. Click SERVER and type the address.
+2. Click ROOM and type the name of the room.
+3. Click RETURN and pick a mix that does not have the meeting in it.
+4. Push JOIN.
+5. Wait until the names are green.
+6. Pick the flow of each participant on its own channel.
+
+**Result:** ROOM STATE shows JOINED. You can set the level of each person alone.
+
+#### How to take one noisy person out
+
+1. Ask the people to speak one at a time.
+2. Find the name of the noisy person.
+3. Push the MUTE key with that number.
+
+**Result:** The console no longer has that person. The meeting still hears them.
+
+#### If something is wrong
+
+| What you see or hear | Why | What to do |
+|---|---|---|
+| The people of the meeting hear themselves late. | RETURN has the sound of the meeting in it. | Pick a mix without the participants at RETURN. |
+| ROOM STATE shows ERROR. | The server or the room does not accept the module. | Compare SERVER and ROOM with the address of the meeting. Ask who runs the server for the XMPP names. |
+| A person is in the room, but not on the module. | The module has eight places. | Use the second M490J, or ask somebody to leave. |
+| All participants go away. | The page was closed or loaded again, so the module left the room. | Push JOIN again. |
+
+#### Good to know
+
+- This browser keeps the settings.
+
+### M490Q Browser Guide
+
+#### What it is for
+
+The M490Q is a card with short instructions for this bucket. Read it when you do not know which module you need.
+
+#### How it works
+
+The card has a part for each job: SEND A TAB, SEND THIS COMPUTER, TALK, LISTEN, MEETING and JITSI. Each part names the module and the keys. The card has no keys of its own.
+
+#### On the face
+
+| No. | Control | What it does |
+|---|---|---|
+| 1 | **Instructions** | Show the steps for each job. |
+
+#### How to find the correct module for a job
+
+1. Read the headings of the card.
+2. Pick the part that is your job.
+3. Go to the module that the part names.
+4. Do the steps in their order.
+
+**Result:** The TAP lamp of that module turns green, so the Audio Tap has the sound.
+
+#### If something is wrong
+
+| What you see or hear | Why | What to do |
+|---|---|---|
+| The steps are correct, but the TAP lamp stays dark. | The Audio Tap does not run on this computer. | Start the Ward-Beck Audio Tap. |
+| The card names a module that is not in this bucket. | The M490J is in the intercom. | Go to INTERCOM and find the M490J. |
+<!-- /made:manual -->
+
 ## Front
 
 <!-- made:front -->
