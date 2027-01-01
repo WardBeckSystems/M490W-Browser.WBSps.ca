@@ -2,7 +2,7 @@
 [package]
 name = "wbs-browser"
 description = "BROWSER: the page's own audio in and out of the Tap. Named ingests (the shared tab, this browser's microphone), each an MXL flow, and the headphone monitor's egress (any flow back to the page)"
-version = "26.12.30"
+version = "26.12.31"
 edition = "2021"
 license = "Apache-2.0"
 publish = false
